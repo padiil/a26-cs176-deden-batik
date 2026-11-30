@@ -252,7 +252,7 @@ components:
           properties:
             code:
               type: string
-              enum: [VALIDATION_ERROR, INVALID_API_KEY, MODEL_NOT_LOADED, INTERNAL_ERROR]
+              enum: [VALIDATION_ERROR, INVALID_API_KEY, NOT_FOUND, MODEL_NOT_LOADED, INTERNAL_ERROR]
             message:
               type: string
             details:

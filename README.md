@@ -48,13 +48,24 @@ Contract changes go through a pull request. See `api-notes.md` → "Cara menguba
 docs/
   api/            OpenAPI contracts + notes
   templates/      CSV import template
-frontend/         React + Vite + Tailwind + shadcn/ui + Recharts   (to be added)
-backend/          Express + Joi + PostgreSQL                       (to be added)
-ai-service/       FastAPI + TensorFlow/Keras + Gemini              (to be added)
-data-science/     Notebooks: gathering, assessing, cleaning, analysis (to be added)
+  deploy.md       accounts, secrets, deploy steps (GitHub, Neon, HF Spaces, Render, Vercel)
+db/               PostgreSQL schema + least-privilege roles (proposal, tested on PG 17)
+ai-service/       FastAPI skeleton: contract-tested, stub forecaster + template summary
+data-science/     Notebook layout, data sources, read-only DB access
+frontend/         React + Vite + Tailwind + shadcn/ui + Recharts   (to be moved in from Najwa's repo)
+backend/          Express + Joi + PostgreSQL                       (to be moved in from Dwi's repo)
 ```
 
-Each app folder gets its own README with setup and run instructions, plus a `.env.example`.
+Each app folder has its own README with setup and run instructions, plus a `.env.example`.
+
+## Status
+
+| Part | State |
+|---|---|
+| API contract | v0.1.0 draft, needs review by the whole team |
+| AI service | Skeleton: all endpoints match the contract (25 contract tests pass). Forecast is a stub, summary is template-only |
+| Database | Schema + roles written and tested locally; not yet created on Neon |
+| Deploy | Not set up yet. Follow `docs/deploy.md` |
 
 ## Data and privacy
 
