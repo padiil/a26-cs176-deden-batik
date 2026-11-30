@@ -1,0 +1,64 @@
+# A26-CS176 — Deden Batik
+
+Capstone project Asah 2026 (led by Dicoding, supported by GoTo), team **A26-CS176**.
+
+Admin web app for **Galeri Batik Tasik Deden** (Tasikmalaya) to record orders, see demand patterns (top motifs, customer regions, monthly trend), forecast monthly demand per motif 1–3 months ahead, and generate a plain-language insight summary.
+
+## Team
+
+| Name | Learning path | Area |
+|---|---|---|
+| Najwa Shafa Syahidah | AI Full-Stack Developer | Front-end |
+| Dwi Arbi Nugroho | AI Full-Stack Developer | Back-end, deploy |
+| Fadil Darmawan | Data Science Specialist | Data wrangling, analysis |
+| Insiroh Amaliana | Data Science Specialist | Analysis, metric definitions, time-series dataset |
+| Fadhil Gani (lead) | Next-Gen AI Engineer | AI service, summary (Gemini) |
+| Iqbal Mutaqin | Next-Gen AI Engineer | Forecasting model, UMKM PIC contact |
+
+## Architecture
+
+```
+React + Vite (Vercel) ──▶ Express /api/v1 (Render) ──X-API-Key──▶ FastAPI (Hugging Face Spaces) ──▶ Gemini API
+                                 │
+                                 ▼
+                          PostgreSQL (Neon)
+```
+
+The browser never calls the AI service or Gemini directly; keys and the AI service URL stay on the server.
+
+## API contract
+
+| File | Scope |
+|---|---|
+| [`docs/api/backend.openapi.yaml`](docs/api/backend.openapi.yaml) | Public Express API used by the front-end |
+| [`docs/api/ai-service.openapi.yaml`](docs/api/ai-service.openapi.yaml) | Internal FastAPI service used by the back-end |
+| [`docs/api/api-notes.md`](docs/api/api-notes.md) | Rules OpenAPI cannot express: metrics, import rules, fallbacks, open decisions |
+
+Mock the back-end for front-end work:
+
+```bash
+npx @stoplight/prism-cli mock docs/api/backend.openapi.yaml   # http://127.0.0.1:4010
+```
+
+Contract changes go through a pull request. See `api-notes.md` → "Cara mengubah kontrak".
+
+## Repository layout
+
+```
+docs/
+  api/            OpenAPI contracts + notes
+  templates/      CSV import template
+frontend/         React + Vite + Tailwind + shadcn/ui + Recharts   (to be added)
+backend/          Express + Joi + PostgreSQL                       (to be added)
+ai-service/       FastAPI + TensorFlow/Keras + Gemini              (to be added)
+data-science/     Notebooks: gathering, assessing, cleaning, analysis (to be added)
+```
+
+Each app folder gets its own README with setup and run instructions, plus a `.env.example`.
+
+## Data and privacy
+
+- Raw order notes from the UMKM (photos with customer names, bank account, phone numbers, prices) are **never committed**. Only cleaned data without prices or customer names goes into `data-science/data/processed/`.
+- Dummy data is always labelled `dataSource: "dummy"` and shown as such in the app.
+- Trained model files are not committed; they are uploaded to Google Drive (shared with `capstone@student.devacademy.id`) and linked from `ai-service/README.md`.
+- Never commit `.env`, API keys, or passwords.

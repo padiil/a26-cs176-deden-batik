@@ -1,0 +1,1257 @@
+openapi: 3.1.0
+info:
+  title: Deden Batik Admin API
+  version: 0.1.0
+  summary: Public REST API (Express) consumed by the admin web app.
+  description: |
+    Contract between the front-end (React) and back-end (Express) for capstone team A26-CS176.
+
+    - All endpoints except `POST /auth/login` and `GET /health` require `Authorization: Bearer <token>`.
+    - Field names are camelCase. Order dates are `YYYY-MM-DD` (Asia/Jakarta). Timestamps are ISO 8601 UTC.
+    - Every response uses the `{ success, data, meta? }` or `{ success: false, error }` envelope.
+    - User-facing `message` strings are in Bahasa Indonesia and can be shown as-is.
+    - Behavioural rules that OpenAPI cannot express (metric definitions, import row numbering,
+      summary fallback) live in `docs/api/api-notes.md`. Read both.
+  contact:
+    name: Team A26-CS176
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local
+  - url: http://127.0.0.1:4010
+    description: Prism mock (`npx @stoplight/prism-cli mock docs/api/backend.openapi.yaml`)
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+  - name: Orders
+  - name: Import
+  - name: Dashboard
+  - name: Forecast
+  - name: Summary
+  - name: Health
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in as admin
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              username: admin
+              password: rahasia
+      responses:
+        '200':
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LoginResult'
+              example:
+                success: true
+                data:
+                  accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example
+                  expiresAt: '2026-11-30T17:15:00Z'
+                  user:
+                    username: admin
+                    displayName: Admin Deden Batik
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          description: Wrong username or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: INVALID_CREDENTIALS
+                  message: Username atau password salah.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current admin (token check on page reload)
+      operationId: getMe
+      responses:
+        '200':
+          description: Token valid
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /orders:
+    get:
+      tags: [Orders]
+      summary: List, search and filter orders
+      operationId: listOrders
+      parameters:
+        - name: q
+          in: query
+          description: Case-insensitive search in motif, color, customerCity, noteRef.
+          schema: { type: string, maxLength: 100 }
+        - name: motif
+          in: query
+          description: Exact match after normalisation.
+          schema: { type: string }
+        - name: customerCity
+          in: query
+          description: Exact match after normalisation.
+          schema: { type: string }
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/DataSourceFilter'
+        - name: sort
+          in: query
+          description: Prefix `-` for descending.
+          schema:
+            type: string
+            enum: [orderDate, -orderDate, quantity, -quantity, motif, -motif, createdAt, -createdAt]
+            default: -orderDate
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: 'Page of orders. An empty result is still 200 with `data: []`.'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data, meta]
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Order'
+                      meta:
+                        $ref: '#/components/schemas/PaginationMeta'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Orders]
+      summary: Create an order line
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderInput'
+            example:
+              orderDate: '2026-06-08'
+              motif: Mega Mendung
+              color: null
+              quantity: 50
+              customerCity: Jakarta
+              noteRef: null
+      responses:
+        '201':
+          $ref: '#/components/responses/OrderOk'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /orders/{id}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      tags: [Orders]
+      summary: Get one order
+      operationId: getOrder
+      responses:
+        '200':
+          $ref: '#/components/responses/OrderOk'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/OrderNotFound'
+    put:
+      tags: [Orders]
+      summary: Replace an order
+      operationId: updateOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/OrderOk'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/OrderNotFound'
+    delete:
+      tags: [Orders]
+      summary: Delete an order
+      operationId: deleteOrder
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: object
+                        required: [id]
+                        properties:
+                          id: { type: string, format: uuid }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/OrderNotFound'
+
+  /orders/options:
+    get:
+      tags: [Orders]
+      summary: Distinct values for filter dropdowns and form autocomplete
+      operationId: getOrderOptions
+      responses:
+        '200':
+          description: Options
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/OrderOptions'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /orders/import:
+    post:
+      tags: [Import]
+      summary: Import orders from CSV or XLSX
+      description: |
+        Invalid rows are skipped and reported; valid rows are saved (not all-or-nothing).
+        Row numbers follow the file: header is row 1, first data row is row 2.
+        Returns 200 whenever the file itself was readable, even if `imported` is 0.
+        See `api-notes.md` → Import.
+      operationId: importOrders
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: .csv or .xlsx, max 2 MB, max 5000 data rows.
+                dataSource:
+                  $ref: '#/components/schemas/DataSource'
+            encoding:
+              file:
+                contentType: text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        '200':
+          description: File processed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ImportResult'
+              example:
+                success: true
+                data:
+                  fileName: pesanan-juni.csv
+                  totalRows: 100
+                  imported: 95
+                  skipped: 5
+                  errors:
+                    - row: 7
+                      field: jumlah
+                      value: sepuluh
+                      message: Jumlah harus bilangan bulat lebih dari 0.
+                    - row: 12
+                      field: asal_pelanggan
+                      value: ''
+                      message: Asal pelanggan wajib diisi.
+                  forecastRefresh: queued
+        '400':
+          description: Empty file, missing required columns, or invalid form fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                missingColumns:
+                  value:
+                    success: false
+                    error:
+                      code: IMPORT_MISSING_COLUMNS
+                      message: Kolom wajib tidak ditemukan di file.
+                      details:
+                        - field: asal_pelanggan
+                          message: Kolom tidak ditemukan.
+                emptyFile:
+                  value:
+                    success: false
+                    error:
+                      code: IMPORT_EMPTY_FILE
+                      message: File tidak berisi baris data.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '413':
+          description: File larger than 2 MB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: FILE_TOO_LARGE
+                  message: Ukuran file maksimal 2 MB.
+        '415':
+          description: Not a CSV/XLSX file (e.g. .pdf)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: UNSUPPORTED_FILE_TYPE
+                  message: Format file tidak didukung. Gunakan .csv atau .xlsx.
+
+  /orders/import/template:
+    get:
+      tags: [Import]
+      summary: Download the CSV import template
+      operationId: downloadImportTemplate
+      responses:
+        '200':
+          description: 'CSV file (`Content-Disposition: attachment; filename="template-impor-pesanan.csv"`)'
+          content:
+            text/csv:
+              schema:
+                type: string
+              example: |
+                tanggal,motif,warna,jumlah,asal_pelanggan,no_nota
+                2026-06-08,Ondel,Oren Gold,100,Jakarta,N-20260608-01
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /dashboard:
+    get:
+      tags: [Dashboard]
+      summary: All demand-pattern numbers for the dashboard in one call
+      description: |
+        Metric definitions are owned by Data Science (see `api-notes.md` → Metrics).
+        A period with no data returns 200 with `isEmpty: true`, never an error.
+      operationId: getDashboard
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/DataSourceFilter'
+        - name: limit
+          in: query
+          description: Items in topMotifs and customerCities; the rest is merged into "Lainnya".
+          schema: { type: integer, minimum: 1, maximum: 20, default: 10 }
+      responses:
+        '200':
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data, meta]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Dashboard'
+                      meta:
+                        $ref: '#/components/schemas/DashboardMeta'
+              example:
+                success: true
+                data:
+                  period: { from: '2026-01-01', to: '2026-06-30' }
+                  isEmpty: false
+                  cards:
+                    totalQuantity: 2140
+                    totalOrderLines: 64
+                    totalNotes: 9
+                    topMotif: { motif: Ondel, quantity: 360, share: 0.168 }
+                    topCity: { customerCity: Jakarta, quantity: 1520, share: 0.71 }
+                  topMotifs:
+                    - { motif: Ondel, quantity: 360, orderLines: 4, share: 0.168, isOther: false }
+                    - { motif: Lainnya, quantity: 410, orderLines: 19, share: 0.192, isOther: true }
+                  customerCities:
+                    - { customerCity: Jakarta, quantity: 1520, orderLines: 27, share: 0.71, isOther: false }
+                  monthlyTrend:
+                    - { month: '2026-05', quantity: 0, orderLines: 0 }
+                    - { month: '2026-06', quantity: 1086, orderLines: 40 }
+                meta:
+                  dataSourceMix: { real: 40, dummy: 24 }
+                  generatedAt: '2026-11-30T09:15:00Z'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /forecast:
+    get:
+      tags: [Forecast]
+      summary: Latest stored forecast per series
+      description: |
+        Reads the last forecast stored in the database, so it still works while the AI service is asleep.
+        Series = top 5 motifs + "Lainnya" + "Total". Use each series' `status` to decide what to render.
+      operationId: getForecast
+      parameters:
+        - name: seriesId
+          in: query
+          description: e.g. `ondel`, `lainnya`, `total`. Omit for all series.
+          schema: { type: string, pattern: '^[a-z0-9-]+$' }
+        - name: horizon
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 3, default: 3 }
+        - name: historyMonths
+          in: query
+          description: Months of actual data returned for the chart.
+          schema: { type: integer, minimum: 1, maximum: 36, default: 12 }
+      responses:
+        '200':
+          description: Forecast
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ForecastResult'
+              example:
+                success: true
+                data:
+                  generatedAt: '2026-11-30T09:20:00Z'
+                  stale: false
+                  model: { name: GRU, version: '2026-12-05', intervalMethod: residual_quantile_80 }
+                  lastActualMonth: '2026-06'
+                  series:
+                    - seriesId: ondel
+                      label: Ondel
+                      type: motif
+                      status: ok
+                      monthsAvailable: 30
+                      minMonthsRequired: 6
+                      actual: [{ month: '2026-06', quantity: 360 }]
+                      forecast:
+                        - { month: '2026-07', value: 310, lower: 240, upper: 380 }
+                        - { month: '2026-08', value: 295, lower: 210, upper: 380 }
+                        - { month: '2026-09', value: 330, lower: 230, upper: 430 }
+                    - seriesId: merak
+                      label: Merak
+                      type: motif
+                      status: insufficient_data
+                      monthsAvailable: 1
+                      minMonthsRequired: 6
+                      actual: [{ month: '2026-06', quantity: 7 }]
+                      forecast: []
+        '400':
+          description: e.g. horizon greater than 3
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: VALIDATION_ERROR
+                  message: Parameter tidak valid.
+                  details:
+                    - field: horizon
+                      message: Horizon prediksi maksimal 3 bulan.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Unknown seriesId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: SERIES_NOT_FOUND
+                  message: Motif tidak ditemukan atau tidak termasuk motif yang diprediksi.
+        '503':
+          $ref: '#/components/responses/AiUnavailable'
+
+  /forecast/refresh:
+    post:
+      tags: [Forecast]
+      summary: Recompute forecasts in the background
+      description: Also triggered automatically after import and (debounced 10 s) after create/update/delete.
+      operationId: refreshForecast
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: object
+                        required: [status]
+                        properties:
+                          status:
+                            type: string
+                            enum: [queued, already_running]
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /summary:
+    post:
+      tags: [Summary]
+      summary: Generate an insight summary for a period
+      description: |
+        Never fails because of the AI side: if Gemini or the AI service is down,
+        the summary comes from a template (`source: template`, `fallbackReason` set).
+        A period with no data returns 200 without calling the AI service.
+      operationId: createSummary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SummaryRequest'
+            example:
+              from: '2026-06-01'
+              to: '2026-06-30'
+              dataSource: all
+      responses:
+        '200':
+          description: Period has no data; template text, not stored.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Summary'
+        '201':
+          description: Summary generated and stored
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Summary'
+              example:
+                success: true
+                data:
+                  id: 5c1d2e3f-0000-4000-8000-000000000001
+                  period: { from: '2026-06-01', to: '2026-06-30', label: Juni 2026 }
+                  text: 'Juni 2026: Ondel paling banyak dipesan (360 potong), sebagian besar dari Jakarta. Bulan depan diperkirakan sekitar 240–380 potong.'
+                  source: gemini
+                  fallbackReason: null
+                  facts: {}
+                  createdAt: '2026-11-30T09:25:00Z'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /summary/history:
+    get:
+      tags: [Summary]
+      summary: Stored summaries, newest first (optional feature)
+      operationId: listSummaries
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Page of summaries
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data, meta]
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Summary'
+                      meta:
+                        $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /summary/{id}:
+    get:
+      tags: [Summary]
+      summary: One stored summary (optional feature)
+      operationId: getSummary
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Summary
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Summary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              example:
+                success: false
+                error:
+                  code: SUMMARY_NOT_FOUND
+                  message: Ringkasan tidak ditemukan.
+
+  /health:
+    get:
+      tags: [Health]
+      summary: Service health; also used to wake Render/HF Spaces before a demo
+      operationId: getHealth
+      security: []
+      responses:
+        '200':
+          description: Health
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Health'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    OrderId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    From:
+      name: from
+      in: query
+      description: Inclusive start date (YYYY-MM-DD).
+      schema: { type: string, format: date }
+    To:
+      name: to
+      in: query
+      description: Inclusive end date (YYYY-MM-DD).
+      schema: { type: string, format: date }
+    DataSourceFilter:
+      name: dataSource
+      in: query
+      schema:
+        type: string
+        enum: [real, dummy, all]
+        default: all
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+  responses:
+    OrderOk:
+      description: Order
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/SuccessEnvelope'
+              - type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Order'
+    ValidationError:
+      description: Request failed Joi validation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          example:
+            success: false
+            error:
+              code: VALIDATION_ERROR
+              message: Data pesanan belum valid. Periksa kolom yang ditandai.
+              details:
+                - field: quantity
+                  message: Jumlah harus bilangan bulat lebih dari 0.
+                - field: orderDate
+                  message: Tanggal pesanan tidak boleh melewati hari ini.
+    Unauthorized:
+      description: Missing, invalid or expired token. FE clears the token and redirects to login.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          examples:
+            missing:
+              value:
+                success: false
+                error:
+                  code: UNAUTHORIZED
+                  message: Silakan login terlebih dahulu.
+            expired:
+              value:
+                success: false
+                error:
+                  code: TOKEN_EXPIRED
+                  message: Sesi berakhir. Silakan login kembali.
+    OrderNotFound:
+      description: Order not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          example:
+            success: false
+            error:
+              code: ORDER_NOT_FOUND
+              message: Pesanan tidak ditemukan.
+    TooManyRequests:
+      description: Rate limited (login 5 failures / 15 min / IP)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          example:
+            success: false
+            error:
+              code: TOO_MANY_REQUESTS
+              message: Terlalu banyak percobaan. Coba lagi dalam 15 menit.
+    AiUnavailable:
+      description: No stored forecast yet and the AI service is unreachable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          example:
+            success: false
+            error:
+              code: AI_SERVICE_UNAVAILABLE
+              message: Layanan prediksi sedang tidak tersedia. Coba lagi beberapa saat.
+
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [success]
+      properties:
+        success:
+          const: true
+
+    ErrorEnvelope:
+      type: object
+      required: [success, error]
+      properties:
+        success:
+          const: false
+        error:
+          $ref: '#/components/schemas/Error'
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+          description: Bahasa Indonesia, safe to show to the user.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+
+    ErrorCode:
+      type: string
+      enum:
+        - VALIDATION_ERROR
+        - IMPORT_EMPTY_FILE
+        - IMPORT_MISSING_COLUMNS
+        - UNAUTHORIZED
+        - TOKEN_EXPIRED
+        - INVALID_CREDENTIALS
+        - NOT_FOUND
+        - ORDER_NOT_FOUND
+        - SERIES_NOT_FOUND
+        - SUMMARY_NOT_FOUND
+        - FILE_TOO_LARGE
+        - UNSUPPORTED_FILE_TYPE
+        - TOO_MANY_REQUESTS
+        - INTERNAL_ERROR
+        - AI_SERVICE_UNAVAILABLE
+        - AI_SERVICE_TIMEOUT
+
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+          description: Field name as sent in the request.
+        message:
+          type: string
+
+    PaginationMeta:
+      type: object
+      required: [page, limit, totalItems, totalPages]
+      properties:
+        page: { type: integer, minimum: 1 }
+        limit: { type: integer, minimum: 1 }
+        totalItems: { type: integer, minimum: 0 }
+        totalPages: { type: integer, minimum: 0 }
+
+    DataSource:
+      type: string
+      enum: [real, dummy]
+      default: real
+      description: Dummy data must always be labelled (Asah playbook rule).
+
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, minLength: 1, maxLength: 50 }
+        password: { type: string, minLength: 1, maxLength: 100 }
+
+    User:
+      type: object
+      required: [username, displayName]
+      properties:
+        username: { type: string }
+        displayName: { type: string }
+
+    LoginResult:
+      type: object
+      required: [accessToken, expiresAt, user]
+      properties:
+        accessToken: { type: string }
+        expiresAt: { type: string, format: date-time }
+        user:
+          $ref: '#/components/schemas/User'
+
+    OrderInput:
+      type: object
+      description: |
+        One line = one item on one handwritten note (nota). Price, customer name and
+        contact are intentionally not stored (Project Plan data limits).
+      required: [orderDate, motif, quantity, customerCity]
+      properties:
+        orderDate:
+          type: string
+          format: date
+          description: Must not be in the future (Asia/Jakarta).
+        motif:
+          type: string
+          minLength: 1
+          maxLength: 60
+          description: Normalised by the server (trim, collapse spaces, Title Case).
+        color:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 60
+          description: Optional. Colour written next to the motif on the note.
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 100000
+          description: Pieces (potong).
+        customerCity:
+          type: string
+          minLength: 1
+          maxLength: 60
+          description: Customer city/region; country name for export buyers. Normalised like motif.
+        noteRef:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 40
+          description: Optional note reference to group lines from the same nota, e.g. N-20260608-01.
+        dataSource:
+          $ref: '#/components/schemas/DataSource'
+
+    Order:
+      allOf:
+        - $ref: '#/components/schemas/OrderInput'
+        - type: object
+          required: [id, dataSource, color, noteRef, createdAt, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+      example:
+        id: 0b8f7c1e-3b0a-4d55-9a8e-6a1f0d2c9e11
+        orderDate: '2026-06-08'
+        motif: Ondel
+        color: Oren Gold
+        quantity: 100
+        customerCity: Jakarta
+        noteRef: N-20260608-01
+        dataSource: real
+        createdAt: '2026-11-30T09:15:00Z'
+        updatedAt: '2026-11-30T09:15:00Z'
+
+    OrderOptions:
+      type: object
+      required: [motifs, customerCities, dateRange]
+      properties:
+        motifs:
+          type: array
+          items: { type: string }
+        customerCities:
+          type: array
+          items: { type: string }
+        dateRange:
+          type: object
+          required: [min, max]
+          properties:
+            min: { type: [string, 'null'], format: date }
+            max: { type: [string, 'null'], format: date }
+      example:
+        motifs: [Garis, Kawung, Ondel, Truntum Kotak]
+        customerCities: [Bandung, Jakarta, Tasikmalaya]
+        dateRange: { min: '2023-12-01', max: '2026-06-12' }
+
+    ImportRowError:
+      type: object
+      required: [row, field, message]
+      properties:
+        row:
+          type: integer
+          minimum: 2
+          description: Row number in the file; header is row 1.
+        field:
+          type: string
+          description: Column header as written in the file.
+        value:
+          type: [string, 'null']
+        message:
+          type: string
+
+    ImportResult:
+      type: object
+      required: [fileName, totalRows, imported, skipped, errors, forecastRefresh]
+      properties:
+        fileName: { type: string }
+        totalRows:
+          type: integer
+          minimum: 0
+          description: Data rows, excluding header and fully empty rows.
+        imported: { type: integer, minimum: 0 }
+        skipped: { type: integer, minimum: 0 }
+        errors:
+          type: array
+          maxItems: 100
+          description: First 100 row errors only; `skipped` is always the true count.
+          items:
+            $ref: '#/components/schemas/ImportRowError'
+        forecastRefresh:
+          type: string
+          enum: [queued, skipped]
+
+    ShareItemMotif:
+      type: object
+      required: [motif, quantity, share]
+      properties:
+        motif: { type: string }
+        quantity: { type: integer, minimum: 0 }
+        orderLines: { type: integer, minimum: 0 }
+        share:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: 0–1, rounded to 3 decimals. FE formats as percent.
+        isOther:
+          type: boolean
+          default: false
+
+    ShareItemCity:
+      type: object
+      required: [customerCity, quantity, share]
+      properties:
+        customerCity: { type: string }
+        quantity: { type: integer, minimum: 0 }
+        orderLines: { type: integer, minimum: 0 }
+        share: { type: number, minimum: 0, maximum: 1 }
+        isOther:
+          type: boolean
+          default: false
+
+    MonthPoint:
+      type: object
+      required: [month, quantity]
+      properties:
+        month:
+          type: string
+          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        quantity: { type: integer, minimum: 0 }
+        orderLines: { type: integer, minimum: 0 }
+
+    Dashboard:
+      type: object
+      required: [period, isEmpty, cards, topMotifs, customerCities, monthlyTrend]
+      properties:
+        period:
+          type: object
+          required: [from, to]
+          properties:
+            from: { type: string, format: date }
+            to: { type: string, format: date }
+        isEmpty: { type: boolean }
+        cards:
+          type: object
+          required: [totalQuantity, totalOrderLines, totalNotes, topMotif, topCity]
+          properties:
+            totalQuantity: { type: integer, minimum: 0 }
+            totalOrderLines: { type: integer, minimum: 0 }
+            totalNotes: { type: integer, minimum: 0 }
+            topMotif:
+              oneOf:
+                - $ref: '#/components/schemas/ShareItemMotif'
+                - type: 'null'
+            topCity:
+              oneOf:
+                - $ref: '#/components/schemas/ShareItemCity'
+                - type: 'null'
+        topMotifs:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShareItemMotif'
+        customerCities:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShareItemCity'
+        monthlyTrend:
+          type: array
+          description: Every month in the period, empty months filled with 0.
+          items:
+            $ref: '#/components/schemas/MonthPoint'
+
+    DashboardMeta:
+      type: object
+      required: [dataSourceMix, generatedAt]
+      properties:
+        dataSourceMix:
+          type: object
+          description: Row counts per source. If dummy > 0 the FE must show "Mengandung data dummy".
+          required: [real, dummy]
+          properties:
+            real: { type: integer, minimum: 0 }
+            dummy: { type: integer, minimum: 0 }
+        generatedAt: { type: string, format: date-time }
+
+    ForecastPoint:
+      type: object
+      required: [month, value, lower, upper]
+      description: Integers >= 0 with lower <= value <= upper.
+      properties:
+        month:
+          type: string
+          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        value: { type: integer, minimum: 0 }
+        lower: { type: integer, minimum: 0 }
+        upper: { type: integer, minimum: 0 }
+
+    ForecastSeries:
+      type: object
+      required: [seriesId, label, type, status, monthsAvailable, minMonthsRequired, actual, forecast]
+      properties:
+        seriesId:
+          type: string
+          pattern: '^[a-z0-9-]+$'
+        label: { type: string }
+        type:
+          type: string
+          enum: [motif, other, total]
+        status:
+          type: string
+          enum: [ok, insufficient_data, unavailable]
+          description: |
+            ok → actual + forecast with range and "prediksi" label;
+            insufficient_data → "Data belum cukup (minimal 6 bulan)";
+            unavailable → "Layanan prediksi sedang tidak tersedia", show actual only.
+        monthsAvailable: { type: integer, minimum: 0 }
+        minMonthsRequired: { type: integer, const: 6 }
+        actual:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonthPoint'
+        forecast:
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/ForecastPoint'
+
+    ForecastResult:
+      type: object
+      required: [generatedAt, stale, model, lastActualMonth, series]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        stale:
+          type: boolean
+          description: Orders changed after generatedAt; a refresh is running or failed.
+        model:
+          type: object
+          required: [name, version, intervalMethod]
+          properties:
+            name: { type: string, examples: [GRU, LSTM, naive_baseline] }
+            version: { type: string }
+            intervalMethod: { type: string }
+        lastActualMonth:
+          type: string
+          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        series:
+          type: array
+          items:
+            $ref: '#/components/schemas/ForecastSeries'
+
+    SummaryRequest:
+      type: object
+      required: [from, to]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        dataSource:
+          type: string
+          enum: [real, dummy, all]
+          default: all
+
+    Summary:
+      type: object
+      required: [period, text, source, fallbackReason, facts, createdAt]
+      properties:
+        id:
+          type: [string, 'null']
+          format: uuid
+          description: null when the period had no data (not stored).
+        period:
+          type: object
+          required: [from, to, label]
+          properties:
+            from: { type: string, format: date }
+            to: { type: string, format: date }
+            label: { type: string, examples: [Juni 2026] }
+        text: { type: string }
+        source:
+          type: string
+          enum: [gemini, template]
+        fallbackReason:
+          type: [string, 'null']
+          enum:
+            - GEMINI_TIMEOUT
+            - GEMINI_QUOTA_EXCEEDED
+            - GEMINI_ERROR
+            - GEMINI_OUTPUT_REJECTED
+            - AI_SERVICE_UNAVAILABLE
+            - NO_DATA
+            - null
+        facts:
+          type: object
+          description: |
+            Exact numbers sent to the AI service (same shape as `SummaryFacts` in
+            ai-service.openapi.yaml, camelCased). Shown under the text as source numbers.
+          additionalProperties: true
+        createdAt: { type: string, format: date-time }
+
+    Health:
+      type: object
+      required: [api, database, aiService, version]
+      properties:
+        api:
+          const: ok
+        database:
+          type: string
+          enum: [ok, down]
+        aiService:
+          type: string
+          enum: [ok, down, timeout]
+        version: { type: string }

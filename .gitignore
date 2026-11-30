@@ -1,0 +1,36 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Models (uploaded to Google Drive instead)
+*.h5
+*.keras
+*.pkl
+*.joblib
+saved_model/
+
+# Private UMKM data (raw note photos, transcriptions with customer names/prices)
+data-science/data/raw/
+data-science/data/interim/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
