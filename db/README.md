@@ -5,9 +5,12 @@
 | File | What |
 |---|---|
 | `migrations/001_init.sql` | Tables: `orders`, `dataset_state`, `forecast_runs`, `forecast_series`, `forecast_points`, `summaries` |
-| `roles.sql` | Roles `app_rw` (back-end) and `ds_readonly` (Data Science) |
+| `roles.sql` | Roles `app_rw` (back-end) and `ds_readonly` (Data Science), for `psql` with password variables |
+| `roles_neon_console.sql` | Same roles for the Neon SQL Editor: random passwords nobody sees; reset them in the console to get connection strings |
 
-Tested on PostgreSQL 17 (Neon's default): migration, constraints, triggers, and role permissions.
+Tested on PostgreSQL 17 and 18: migration, constraints, triggers, and role permissions.
+
+**Applied on Neon** (project `a26-cs176-deden-batik`, db `deden_batik`, PG 18) on 30 Nov 2026: `001_init.sql` + `roles_neon_console.sql`.
 
 ## Tables at a glance
 

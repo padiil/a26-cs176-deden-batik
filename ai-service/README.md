@@ -1,10 +1,3 @@
----
-title: Deden Batik AI Service
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # AI Service — Deden Batik (A26-CS176)
 
 FastAPI service that forecasts monthly order quantity per batik motif (1–3 months ahead) and turns dashboard numbers into a one-paragraph insight summary. Called only by the Express back-end.
@@ -12,8 +5,6 @@ FastAPI service that forecasts monthly order quantity per batik motif (1–3 mon
 > **Status: skeleton.** Endpoints follow the contract and pass the contract tests, but:
 > - `/forecast` uses `StubForecaster` (repeats the last month, ±20%). Not a real model. → `app/forecasting.py`, TODO(Iqbal)
 > - `/summary` uses the template only; Gemini is not wired yet. → `app/summary.py`, TODO(Fadhil)
-
-The YAML block at the top of this file is Hugging Face Spaces configuration. Leave it in place.
 
 ## Problem
 
@@ -74,9 +65,11 @@ tests/
   test_contract.py
 ```
 
-## Deploy (Hugging Face Spaces, Docker)
+## Deploy (Render, Docker)
 
-See [`../docs/deploy.md`](../docs/deploy.md) → Hugging Face. In short: create a Docker Space, push the contents of this folder to the Space repo, and set `AI_SERVICE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL` as Space **secrets**.
+See [`../docs/deploy.md`](../docs/deploy.md) → Render (AI service). Render builds `ai-service/Dockerfile` from GitHub on every push to `main`; set `AI_SERVICE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL` as environment variables in the Render dashboard.
+
+Free instances have 512 MB RAM: full TensorFlow will not fit. Export the trained model to TFLite or ONNX and load it with a lightweight runtime.
 
 ## Model
 

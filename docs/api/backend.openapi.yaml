@@ -683,7 +683,7 @@ paths:
   /health:
     get:
       tags: [Health]
-      summary: Service health; also used to wake Render/HF Spaces before a demo
+      summary: Service health; also used to wake Render and Neon before a demo
       operationId: getHealth
       security: []
       responses:

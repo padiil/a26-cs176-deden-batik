@@ -12,7 +12,7 @@ File ini berisi aturan yang tidak bisa ditulis di OpenAPI: definisi metrik, atur
 Versi kontrak: **0.1.0 (draft)**, 30 November 2026.
 
 ```
-React (Vercel) ──▶ Express /api/v1 (Render) ──X-API-Key──▶ FastAPI (HF Spaces) ──▶ Gemini
+React (Vercel) ──▶ Express /api/v1 (Render) ──X-API-Key──▶ FastAPI (Render) ──▶ Gemini
                           │
                           ▼
                    PostgreSQL (Neon)
