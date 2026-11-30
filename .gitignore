@@ -34,3 +34,6 @@ data-science/data/interim/
 Thumbs.db
 .idea/
 .vscode/
+
+# Browser automation snapshots (may contain secrets)
+.playwright-mcp/
