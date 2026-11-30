@@ -65,11 +65,15 @@ tests/
   test_contract.py
 ```
 
-## Deploy (Render, Docker)
+## Deploy (Vercel, Python runtime)
 
-See [`../docs/deploy.md`](../docs/deploy.md) → Render (AI service). Render builds `ai-service/Dockerfile` from GitHub on every push to `main`; set `AI_SERVICE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL` as environment variables in the Render dashboard.
+Vercel detects `app/main.py` as the FastAPI entrypoint and installs `requirements.txt`. See [`../docs/deploy.md`](../docs/deploy.md) → layanan AI.
 
-Free instances have 512 MB RAM: full TensorFlow will not fit. Export the trained model to TFLite or ONNX and load it with a lightweight runtime.
+- Project root directory: `ai-service`
+- `vercel.json`: function timeout (30 s). `.python-version`: Python 3.12. `.vercelignore`: keeps tests and the venv out of the bundle.
+- Env: `AI_SERVICE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`.
+- Bundle limit is 500 MB. Full TensorFlow will not fit comfortably; export the trained model to ONNX or TFLite and load it with a lightweight runtime.
+- The `Dockerfile` is kept for local runs or a container host.
 
 ## Model
 

@@ -3,13 +3,13 @@
 Semua layanan pakai paket gratis, tanpa kartu kredit.
 
 ```
-Vercel (FE) ──▶ Render: Express ──X-API-Key──▶ Render: FastAPI ──▶ Gemini
+Vercel (FE) ──▶ Express (host: TBD) ──X-API-Key──▶ Vercel: FastAPI ──▶ Gemini
                      │
                      ▼
                 Neon (Postgres) ◀── DS (read-only)
 ```
 
-> **Perubahan dari Project Plan:** layanan AI di-host di **Render**, bukan Hugging Face Spaces. Per November 2026, Space Docker/Gradio di Hugging Face butuh paket berbayar (PRO/Team), baik di akun pribadi maupun organization. Catat perubahan ini di project brief.
+> **Perubahan dari Project Plan:** layanan AI di-host di **Vercel (Python runtime)**, bukan Hugging Face Spaces. Per November 2026, Space Docker/Gradio di Hugging Face butuh paket berbayar (PRO/Team), dan Render mewajibkan verifikasi kartu kredit walau untuk instance gratis. Catat perubahan ini di project brief.
 
 ## Status (30 Nov 2026)
 
@@ -17,22 +17,23 @@ Vercel (FE) ──▶ Render: Express ──X-API-Key──▶ Render: FastAPI �
 |---|---|
 | GitHub `padiil/a26-cs176-deden-batik` | Private, sudah di-push. Collaborator belum diundang |
 | Neon `a26-cs176-deden-batik` (Singapore, PG 18, db `deden_batik`) | Skema `001_init.sql` sudah jalan; role `app_rw` dan `ds_readonly` sudah dibuat (bukan `neon_superuser`) |
-| Render: layanan AI | Belum |
-| Render: back-end | Menunggu kode BE |
+| Vercel: layanan AI | Lihat bagian 3 |
+| Back-end | Host belum diputuskan (Render butuh kartu). Menunggu kode BE |
 | Vercel: front-end | Menunggu repo FE |
 
 ## Aturan akun dan rahasia
 
 - **Satu pemilik per layanan.** Anggota lain diundang lewat fitur tim/collaborator layanan itu. **Jangan bagi password akun.**
-- Rahasia (connection string, API key) hanya disimpan di: env layanan (Render/Vercel), `.env` lokal yang di-ignore git, dan password manager. **Tidak lewat grup WhatsApp, tidak di kode, tidak di screenshot, tidak di chat AI.**
+- Rahasia (connection string, API key) hanya disimpan di: env layanan (Vercel / host BE), `.env` lokal yang di-ignore git, dan password manager. **Tidak lewat grup WhatsApp, tidak di kode, tidak di screenshot, tidak di chat AI.**
 - Bocor? Ganti (rotate) di layanannya, jangan cuma hapus pesannya.
 
 | Layanan | Pemilik | Yang diundang |
 |---|---|---|
 | GitHub repo + Projects | Fadhil (`padiil`) | Semua anggota (collaborator) |
 | Neon | Fadhil | — (bagikan connection string per role) |
-| Render | Fadhil (layanan AI), Dwi (BE) | Lihat catatan di bawah |
-| Gemini API key | Fadhil | — (hanya di env Render layanan AI) |
+| Vercel (layanan AI) | Fadhil | — (paket Hobby tidak mendukung tim) |
+| Host back-end | Dwi | — |
+| Gemini API key | Fadhil | — (hanya di env Vercel layanan AI) |
 | Vercel | Najwa | — (paket Hobby tidak mendukung tim) |
 
 Fitur undang anggota di paket gratis bisa berubah. Kalau tidak tersedia, pemilik yang mengurus deploy dan anggota lain bekerja lewat GitHub (deploy otomatis tiap push ke `main`).
@@ -41,16 +42,16 @@ Fitur undang anggota di paket gratis bisa berubah. Kalau tidak tersedia, pemilik
 
 | Di mana | Variable | Isi |
 |---|---|---|
-| Render (BE) | `DATABASE_URL` | connection string role `app_rw` (Neon, **pooled**) |
+| Host BE | `DATABASE_URL` | connection string role `app_rw` (Neon, **pooled**) |
 | | `JWT_SECRET` | `openssl rand -hex 32` |
 | | `JWT_EXPIRES_IN` | `8h` |
 | | `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` | hash bcrypt, bukan password asli |
-| | `AI_SERVICE_URL` | URL Render layanan AI, contoh `https://a26-cs176-ai.onrender.com` |
+| | `AI_SERVICE_URL` | URL Vercel layanan AI, contoh `https://a26-cs176-ai.vercel.app` |
 | | `AI_SERVICE_KEY` | sama persis dengan di layanan AI |
 | | `CORS_ORIGIN` | URL Vercel FE |
-| Render (AI) | `AI_SERVICE_KEY` | nilai acak panjang (tombol Generate di Render, atau `openssl rand -hex 32`) |
+| Vercel (AI) | `AI_SERVICE_KEY` | nilai acak panjang (`openssl rand -hex 32`) |
 | | `GEMINI_API_KEY`, `GEMINI_MODEL` | dari Google AI Studio |
-| Vercel (FE) | `VITE_API_BASE_URL` | `https://<be-service>.onrender.com/api/v1` |
+| Vercel (FE) | `VITE_API_BASE_URL` | `https://<host-be>/api/v1` |
 | Lokal DS | `DATABASE_URL_READONLY` | connection string role `ds_readonly` |
 
 ---
@@ -75,7 +76,7 @@ Role `app_rw` dan `ds_readonly` dibuat dengan password acak yang tidak pernah di
 
 1. Neon console → project → **Postgres database → Roles** → baris role → **Reset password**.
 2. Salin connection string yang muncul **langsung** ke tujuannya:
-   - `app_rw` → env `DATABASE_URL` di Render BE (pakai host *pooled*, ada `-pooler` di hostnya)
+   - `app_rw` → env `DATABASE_URL` di host BE (pakai host *pooled*, ada `-pooler` di hostnya)
    - `ds_readonly` → kirim privat ke Fadil D. dan Insiroh untuk `.env` lokal mereka
 3. Jangan simpan di catatan bersama. Reset lagi kapan pun kalau bocor.
 
@@ -83,34 +84,30 @@ Owner (`neondb_owner`) hanya untuk migrasi, tidak dipakai aplikasi.
 
 Free tier Neon menidurkan compute saat idle; query pertama setelah tidur sedikit lebih lambat.
 
-## 3. Render — layanan AI (FastAPI)
+## 3. Vercel — layanan AI (FastAPI)
 
-1. render.com → login dengan GitHub → izinkan akses ke repo `a26-cs176-deden-batik`.
-2. New → **Web Service** → pilih repo.
-3. Isi:
-   - Name: `a26-cs176-ai`
-   - Region: **Singapore**
-   - Branch: `main`
-   - Root Directory: `ai-service`
-   - Runtime/Language: **Docker** (pakai `ai-service/Dockerfile`)
-   - Instance type: **Free**
-   - Health Check Path: `/health`
-4. Environment: `AI_SERVICE_KEY` (Generate), `GEMINI_API_KEY`, `GEMINI_MODEL`. Gemini boleh dikosongkan dulu; ringkasan memakai template.
-5. Deploy. Cek: `curl https://a26-cs176-ai.onrender.com/health` → `{"status":"ok",...}`. Swagger: `/docs`.
+1. vercel.com → Add New → Project → import repo `padiil/a26-cs176-deden-batik` (Vercel GitHub App harus diberi akses ke repo ini).
+2. Project name `a26-cs176-ai`, **Root Directory `ai-service`**, Framework Preset **FastAPI** (terdeteksi otomatis dari `app/main.py`).
+3. Environment Variables: `AI_SERVICE_KEY`, lalu `GEMINI_API_KEY` dan `GEMINI_MODEL` (boleh menyusul; tanpa Gemini, ringkasan memakai template).
+4. Deploy. Cek: `curl https://a26-cs176-ai.vercel.app/health` → `{"status":"ok",...}`. Swagger: `/docs`.
 
 Catatan:
-- RAM free 512 MB. TensorFlow penuh tidak muat; model dikonversi ke TFLite/ONNX untuk inferensi.
-- Instance free tidur setelah ±15 menit tanpa request; request pertama bisa makan puluhan detik. Back-end memakai timeout 30 detik untuk `/forecast` dan fallback template untuk ringkasan.
+- Push ke `main` yang mengubah `ai-service/` otomatis redeploy.
+- Function timeout 30 detik (`ai-service/vercel.json`). Cold start serverless beberapa detik, jauh lebih cepat dari instance yang tidur.
+- Batas bundle 500 MB: model dikonversi ke ONNX/TFLite.
+- Function serverless tidak menyimpan state antar request. Layanan AI memang stateless, jadi aman.
 
-## 4. Render — back-end (Express)
+## 4. Back-end (Express) — host belum diputuskan
 
-Butuh folder `backend/` di repo (atau repo BE Dwi).
+Render sekarang minta verifikasi kartu, walau untuk instance gratis. Pilihan:
 
-1. New → **Web Service** → repo → Region **Singapore**, Root Directory `backend`, Build `npm ci`, Start `npm start`, plan **Free**.
-2. Environment: variable BE dari tabel di atas.
-3. Health check path: `/api/v1/health`.
+| Opsi | Catatan |
+|---|---|
+| Render Free | Paling sederhana untuk Express; butuh kartu untuk verifikasi ($1 otorisasi sementara) |
+| Vercel Functions | Tanpa kartu. Express bisa jalan sebagai function, tapi refresh prediksi di background (debounce) harus diganti jadi dipicu request |
+| Azure for Students / DigitalOcean (Student Pack) | Server penuh, butuh setup HTTPS dan deploy sendiri |
 
-Jam instance free dihitung per workspace. Dua service yang sering tidur masih aman; kalau dua-duanya dipaksa selalu bangun, jatah jam bulanan bisa habis.
+Apa pun hostnya: env dari tabel di atas, health check `/api/v1/health`.
 
 ## 5. Vercel — front-end
 
@@ -121,11 +118,11 @@ Jam instance free dihitung per workspace. Dua service yang sering tidur masih am
    ```json
    { "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
    ```
-5. Setelah dapat URL Vercel, isi `CORS_ORIGIN` di Render BE lalu redeploy.
+5. Setelah dapat URL Vercel, isi `CORS_ORIGIN` di host BE lalu redeploy.
 
 ## 6. Sebelum uji coba dan demo
 
-- 10 menit sebelumnya: buka `GET <render-be>/api/v1/health`. Pengecekan `aiService` dan `database` di dalamnya ikut membangunkan layanan AI dan Neon.
+- 10 menit sebelumnya: buka `GET <host-be>/api/v1/health`. Pengecekan `aiService` dan `database` di dalamnya ikut membangunkan layanan AI dan Neon.
 - Hari demo: ping tiap 10 menit (misalnya cron-job.org) ke URL health yang sama, matikan setelah demo.
 - Siapkan rekaman demo cadangan (Project Plan, risiko server tidur).
 
@@ -134,9 +131,9 @@ Jam instance free dihitung per workspace. Dua service yang sering tidur masih am
 - [x] Repo GitHub private + push
 - [ ] Collaborator + branch protection + Projects board
 - [x] Neon: project, skema, role `app_rw` dan `ds_readonly`
-- [ ] Neon: reset password role → connection string ke Render BE dan DS
-- [ ] Render AI: env terisi, `/health` OK
-- [ ] Render BE: env terisi, `/api/v1/health` OK, `aiService: ok`
+- [ ] Neon: reset password role → connection string ke host BE dan DS
+- [ ] Vercel AI: env terisi, `/health` OK
+- [ ] Host BE dipilih, env terisi, `/api/v1/health` OK, `aiService: ok`
 - [ ] Vercel: `VITE_API_BASE_URL` terisi, login dari HP berhasil
 - [ ] `CORS_ORIGIN` = URL Vercel
 - [ ] Tidak ada rahasia di repo (`git log -p | grep -i -E "key|secret|password"` hanya menemukan nama variable)

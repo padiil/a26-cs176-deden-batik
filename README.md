@@ -18,7 +18,7 @@ Admin web app for **Galeri Batik Tasik Deden** (Tasikmalaya) to record orders, s
 ## Architecture
 
 ```
-React + Vite (Vercel) ──▶ Express /api/v1 (Render) ──X-API-Key──▶ FastAPI (Render) ──▶ Gemini API
+React + Vite (Vercel) ──▶ Express /api/v1 (host TBD) ──X-API-Key──▶ FastAPI (Vercel Python) ──▶ Gemini API
                                  │
                                  ▼
                           PostgreSQL (Neon)
@@ -48,7 +48,7 @@ Contract changes go through a pull request. See `api-notes.md` → "Cara menguba
 docs/
   api/            OpenAPI contracts + notes
   templates/      CSV import template
-  deploy.md       accounts, secrets, deploy steps (GitHub, Neon, Render, Vercel)
+  deploy.md       accounts, secrets, deploy steps (GitHub, Neon, Vercel, back-end host)
 db/               PostgreSQL schema + least-privilege roles (applied on Neon)
 ai-service/       FastAPI skeleton: contract-tested, stub forecaster + template summary
 data-science/     Notebook layout, data sources, read-only DB access
@@ -65,7 +65,7 @@ Each app folder has its own README with setup and run instructions, plus a `.env
 | API contract | v0.1.0 draft, needs review by the whole team |
 | AI service | Skeleton: all endpoints match the contract (25 contract tests pass). Forecast is a stub, summary is template-only |
 | Database | Created on Neon (Singapore, PG 18): schema + roles applied |
-| Deploy | GitHub + Neon done; Render (AI, BE) and Vercel pending. See `docs/deploy.md` |
+| Deploy | GitHub + Neon done; AI service on Vercel; back-end host and FE pending. See `docs/deploy.md` |
 
 ## Data and privacy
 

@@ -1,4 +1,5 @@
-# Image for Render (Docker web service). Render injects $PORT; 7860 is the local default.
+# Optional container image (local runs or any Docker host that injects $PORT; 7860 is the default).
+# Production runs on Vercel's Python runtime instead (see vercel.json).
 # Runs as a non-root user (uid 1000).
 FROM python:3.12-slim
 
