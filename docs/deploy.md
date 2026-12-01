@@ -11,13 +11,13 @@ Vercel (FE) ──▶ Express (host: TBD) ──X-API-Key──▶ Vercel: FastA
 
 > **Perubahan dari Project Plan:** layanan AI di-host di **Vercel (Python runtime)**, bukan Hugging Face Spaces. Per November 2026, Space Docker/Gradio di Hugging Face butuh paket berbayar (PRO/Team), dan Render mewajibkan verifikasi kartu kredit walau untuk instance gratis. Catat perubahan ini di project brief.
 
-## Status (30 Nov 2026)
+## Status (1 Des 2026)
 
 | Layanan | Status |
 |---|---|
-| GitHub `padiil/a26-cs176-deden-batik` | Private, sudah di-push. Collaborator belum diundang |
+| GitHub `padiil/a26-cs176-deden-batik` | Private, sudah di-push. Board [Projects #6](https://github.com/users/padiil/projects/6) berisi 19 issue (4 Done, 15 Todo). Collaborator belum diundang |
 | Neon `a26-cs176-deden-batik` (Singapore, PG 18, db `deden_batik`) | Skema `001_init.sql` sudah jalan; role `app_rw` dan `ds_readonly` sudah dibuat (bukan `neon_superuser`) |
-| Vercel: layanan AI | Lihat bagian 3 |
+| Vercel: layanan AI | **Live** di https://a26-cs176-ai.vercel.app (stub). `AI_SERVICE_KEY` terpasang (Sensitive), Gemini belum |
 | Back-end | Host belum diputuskan (Render butuh kartu). Menunggu kode BE |
 | Vercel: front-end | Menunggu repo FE |
 
@@ -84,7 +84,9 @@ Owner (`neondb_owner`) hanya untuk migrasi, tidak dipakai aplikasi.
 
 Free tier Neon menidurkan compute saat idle; query pertama setelah tidur sedikit lebih lambat.
 
-## 3. Vercel — layanan AI (FastAPI)
+## 3. Vercel — layanan AI (FastAPI) ✅
+
+Sudah live: project Vercel `a26-cs176-ai`, URL **https://a26-cs176-ai.vercel.app** (`/health`, `/docs`). Langkah di bawah untuk referensi kalau perlu dibuat ulang.
 
 1. vercel.com → Add New → Project → import repo `padiil/a26-cs176-deden-batik` (Vercel GitHub App harus diberi akses ke repo ini).
 2. Project name `a26-cs176-ai`, **Root Directory `ai-service`**, Framework Preset **FastAPI** (terdeteksi otomatis dari `app/main.py`).
@@ -96,6 +98,16 @@ Catatan:
 - Function timeout 30 detik (`ai-service/vercel.json`). Cold start serverless beberapa detik, jauh lebih cepat dari instance yang tidur.
 - Batas bundle 500 MB: model dikonversi ke ONNX/TFLite.
 - Function serverless tidak menyimpan state antar request. Layanan AI memang stateless, jadi aman.
+
+### `AI_SERVICE_KEY` (rahasia bersama AI ↔ BE)
+
+Disimpan di Vercel sebagai **Sensitive**: nilainya tidak bisa dibaca lagi oleh siapa pun. Saat menyambungkan back-end:
+
+1. Vercel → `a26-cs176-ai` → Settings → Environment Variables → `AI_SERVICE_KEY` → menu ⋯ → **Rotate**.
+2. Buat nilai baru (`openssl rand -hex 32` di terminal sendiri), tempel di Vercel, **dan tempel nilai yang sama** ke env `AI_SERVICE_KEY` host BE.
+3. Redeploy layanan AI dan BE. Nilai lama langsung ditolak (`401 INVALID_API_KEY`).
+
+Rotasi 1 Des 2026: nilai awal sempat terlihat saat setup, sudah diganti dan nilai lama terverifikasi ditolak.
 
 ## 4. Back-end (Express) — host belum diputuskan
 
@@ -129,10 +141,12 @@ Apa pun hostnya: env dari tabel di atas, health check `/api/v1/health`.
 ## Checklist
 
 - [x] Repo GitHub private + push
-- [ ] Collaborator + branch protection + Projects board
+- [x] Projects board (#6) + 19 issue
+- [ ] Collaborator + branch protection
 - [x] Neon: project, skema, role `app_rw` dan `ds_readonly`
 - [ ] Neon: reset password role → connection string ke host BE dan DS
-- [ ] Vercel AI: env terisi, `/health` OK
+- [x] Vercel AI: `AI_SERVICE_KEY` terisi, `/health` OK, auth menolak key salah
+- [ ] Vercel AI: `GEMINI_API_KEY`, `GEMINI_MODEL`
 - [ ] Host BE dipilih, env terisi, `/api/v1/health` OK, `aiService: ok`
 - [ ] Vercel: `VITE_API_BASE_URL` terisi, login dari HP berhasil
 - [ ] `CORS_ORIGIN` = URL Vercel

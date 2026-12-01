@@ -63,9 +63,10 @@ Each app folder has its own README with setup and run instructions, plus a `.env
 | Part | State |
 |---|---|
 | API contract | v0.1.0 draft, needs review by the whole team |
-| AI service | Skeleton: all endpoints match the contract (25 contract tests pass). Forecast is a stub, summary is template-only |
+| AI service | Skeleton live at https://a26-cs176-ai.vercel.app (25 contract tests pass). Forecast is a stub, summary is template-only |
 | Database | Created on Neon (Singapore, PG 18): schema + roles applied |
-| Deploy | GitHub + Neon done; AI service on Vercel; back-end host and FE pending. See `docs/deploy.md` |
+| Deploy | GitHub + Neon + AI service (Vercel) done; back-end host and FE pending. See `docs/deploy.md` |
+| Task board | [GitHub Projects #6](https://github.com/users/padiil/projects/6) |
 
 ## Data and privacy
 
