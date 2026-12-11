@@ -11,11 +11,11 @@ Vercel (FE) ──▶ Express (host: TBD) ──X-API-Key──▶ Vercel: FastA
 
 > **Perubahan dari Project Plan:** layanan AI di-host di **Vercel (Python runtime)**, bukan Hugging Face Spaces. Per November 2026, Space Docker/Gradio di Hugging Face butuh paket berbayar (PRO/Team), dan Render mewajibkan verifikasi kartu kredit walau untuk instance gratis. Catat perubahan ini di project brief.
 
-## Status (1 Des 2026)
+## Status (11 Des 2026)
 
 | Layanan | Status |
 |---|---|
-| GitHub `padiil/a26-cs176-deden-batik` | Private, sudah di-push. Board [Projects #6](https://github.com/users/padiil/projects/6) berisi 19 issue (4 Done, 15 Todo). Collaborator belum diundang |
+| GitHub `padiil/a26-cs176-deden-batik` | Private, sudah di-push. Board [Projects #6](https://github.com/users/padiil/projects/6). Najwa dan Dwi Arbi diundang 11 Des (Write); 3 anggota lain belum. `main` diproteksi (PR + 1 approval) |
 | Neon `a26-cs176-deden-batik` (Singapore, PG 18, db `deden_batik`) | Skema `001_init.sql` sudah jalan; role `app_rw` dan `ds_readonly` sudah dibuat (bukan `neon_superuser`) |
 | Vercel: layanan AI | **Live** di https://a26-cs176-ai.vercel.app (stub). `AI_SERVICE_KEY` terpasang (Sensitive), Gemini belum |
 | Back-end | Host belum diputuskan (Render butuh kartu). Menunggu kode BE |
@@ -60,11 +60,13 @@ Fitur undang anggota di paket gratis bisa berubah. Kalau tidak tersedia, pemilik
 
 Repo `padiil/a26-cs176-deden-batik` (private) sudah ada dan berisi kode.
 
+- Proteksi `main`: wajib PR + 1 approval; pemilik repo bisa bypass. Perubahan di `docs/api/` tetap butuh approval Dwi + Najwa (aturan tim, lihat template PR).
+- Branch otomatis terhapus setelah PR di-merge.
+- Playbook: repo wajib **private**, dan yang dikumpulkan adalah ZIP repo ini (Code → Download ZIP).
+
 Sisa:
-1. Settings → Collaborators: undang 5 anggota.
-2. Settings → Branches: proteksi `main` (wajib PR + 1 approval). Perubahan di `docs/api/` butuh approval Dwi + Najwa.
-3. Projects → New project (Board). Satu issue per endpoint/fitur.
-4. Cek ketentuan playbook soal visibilitas repo sebelum pengumpulan.
+1. Settings → Collaborators: undang Fadil D., Insiroh, Iqbal (Najwa dan Dwi Arbi sudah).
+2. Project #6 → Settings → Manage access: tambahkan semua anggota (akses board terpisah dari akses repo).
 
 ## 2. Neon ✅
 
@@ -142,7 +144,8 @@ Apa pun hostnya: env dari tabel di atas, health check `/api/v1/health`.
 
 - [x] Repo GitHub private + push
 - [x] Projects board (#6) + 19 issue
-- [ ] Collaborator + branch protection
+- [x] Branch protection `main`
+- [ ] Collaborator: Najwa, Dwi Arbi diundang; Fadil D., Insiroh, Iqbal belum
 - [x] Neon: project, skema, role `app_rw` dan `ds_readonly`
 - [ ] Neon: reset password role → connection string ke host BE dan DS
 - [x] Vercel AI: `AI_SERVICE_KEY` terisi, `/health` OK, auth menolak key salah

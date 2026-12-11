@@ -4,6 +4,11 @@ Capstone project Asah 2026 (led by Dicoding, supported by GoTo), team **A26-CS17
 
 Admin web app for **Galeri Batik Tasik Deden** (Tasikmalaya) to record orders, see demand patterns (top motifs, customer regions, monthly trend), forecast monthly demand per motif 1–3 months ahead, and generate a plain-language insight summary.
 
+## Start here
+
+- New to the repo: [`CONTRIBUTING.md`](CONTRIBUTING.md) (branches, PRs, secrets).
+- Front-end / back-end: [`docs/onboarding-fs.md`](docs/onboarding-fs.md) (moving your old repo in, running FE and BE in parallel without a tunnel, issue order).
+
 ## Team
 
 | Name | Learning path | Area |
@@ -52,8 +57,8 @@ docs/
 db/               PostgreSQL schema + least-privilege roles (applied on Neon)
 ai-service/       FastAPI skeleton: contract-tested, stub forecaster + template summary
 data-science/     Notebook layout, data sources, read-only DB access
-frontend/         React + Vite + Tailwind + shadcn/ui + Recharts   (to be moved in from Najwa's repo)
-backend/          Express + Joi + PostgreSQL                       (to be moved in from Dwi's repo)
+frontend/         React + Vite + Tailwind + shadcn/ui + Recharts   (not here yet: issue #13, see docs/onboarding-fs.md)
+backend/          Express + Joi + PostgreSQL                       (not here yet: issue #20, see docs/onboarding-fs.md)
 ```
 
 Each app folder has its own README with setup and run instructions, plus a `.env.example`.
