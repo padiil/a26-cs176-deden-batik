@@ -6,8 +6,13 @@ Admin web app for **Galeri Batik Tasik Deden** (Tasikmalaya) to record orders, s
 
 ## Start here
 
-- New to the repo: [`CONTRIBUTING.md`](CONTRIBUTING.md) (branches, PRs, secrets).
-- Front-end / back-end: [`docs/onboarding-fs.md`](docs/onboarding-fs.md) (moving your old repo in, running FE and BE in parallel without a tunnel, issue order).
+1. Send your GitHub username to Fadhil (lead, `padiil`) and accept the repo invitation.
+2. Read [`CONTRIBUTING.md`](CONTRIBUTING.md): tools (Git Bash on Windows), first steps, branches and PRs, reviews, deploy limits, secrets.
+3. Follow the guide for your role:
+   - Front-end / back-end: [`docs/onboarding-fs.md`](docs/onboarding-fs.md)
+   - Data science / AI: [`docs/onboarding-ds-ai.md`](docs/onboarding-ds-ai.md)
+
+Open contract questions: issue #21.
 
 ## Team
 
@@ -42,7 +47,7 @@ The browser never calls the AI service or Gemini directly; keys and the AI servi
 Mock the back-end for front-end work:
 
 ```bash
-npx @stoplight/prism-cli mock docs/api/backend.openapi.yaml   # http://127.0.0.1:4010
+npx @stoplight/prism-cli@5.14.2 mock docs/api/backend.openapi.yaml   # http://127.0.0.1:4010 (pinned: newer versions need Node 24)
 ```
 
 Contract changes go through a pull request. See `api-notes.md` → "Cara mengubah kontrak".
@@ -77,5 +82,5 @@ Each app folder has its own README with setup and run instructions, plus a `.env
 
 - Raw order notes from the UMKM (photos with customer names, bank account, phone numbers, prices) are **never committed**. Only cleaned data without prices or customer names goes into `data-science/data/processed/`.
 - Dummy data is always labelled `dataSource: "dummy"` and shown as such in the app.
-- Trained model files are not committed; they are uploaded to Google Drive (shared with `capstone@student.devacademy.id`) and linked from `ai-service/README.md`.
+- The exported inference model (`ai-service/models/forecaster.onnx` + `forecaster.json`) **is committed**, because Vercel deploys from git. Training checkpoints (`.keras`, `.h5`) are not; they go to Google Drive (shared with `capstone@student.devacademy.id`) and are linked from `ai-service/README.md`.
 - Never commit `.env`, API keys, or passwords.

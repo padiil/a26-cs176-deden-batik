@@ -8,7 +8,7 @@
 --
 -- Better: generate the passwords into your password manager first, then pass them in.
 -- Never commit passwords or put them in chat. Each role's URL goes into a secret store
--- (Render env for app_rw, each DS member's local .env for ds_readonly).
+-- (back-end host env for app_rw, each DS member's local .env for ds_readonly).
 --
 -- app_rw       -> back-end runtime (read/write data, no DDL)
 -- ds_readonly  -> Data Science notebooks (SELECT only)

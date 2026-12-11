@@ -12,7 +12,7 @@ File ini berisi aturan yang tidak bisa ditulis di OpenAPI: definisi metrik, atur
 Versi kontrak: **0.1.0 (draft)**, 30 November 2026.
 
 ```
-React (Vercel) ──▶ Express /api/v1 (Render) ──X-API-Key──▶ FastAPI (Vercel) ──▶ Gemini
+React (Vercel) ──▶ Express /api/v1 (host #11) ──X-API-Key──▶ FastAPI (Vercel) ──▶ Gemini
                           │
                           ▼
                    PostgreSQL (Neon)
@@ -27,8 +27,8 @@ Lihat Swagger UI tanpa install apa pun: buka [editor.swagger.io](https://editor.
 Mock server untuk FE (tidak perlu nunggu back-end):
 
 ```bash
-npx @stoplight/prism-cli mock docs/api/backend.openapi.yaml          # http://127.0.0.1:4010
-npx @stoplight/prism-cli mock -p 4011 docs/api/ai-service.openapi.yaml # mock layanan AI untuk BE
+npx @stoplight/prism-cli@5.14.2 mock docs/api/backend.openapi.yaml          # http://127.0.0.1:4010
+npx @stoplight/prism-cli@5.14.2 mock -p 4011 docs/api/ai-service.openapi.yaml # mock layanan AI untuk BE
 ```
 
 Set `VITE_API_BASE_URL=http://127.0.0.1:4010` di FE. Prism mengembalikan contoh dari spec; header `Prefer: code=404` memaksa response tertentu.
@@ -65,7 +65,7 @@ FE: interceptor Axios menangani 401 (`UNAUTHORIZED`, `TOKEN_EXPIRED`) dengan men
 - `motif` dan `customerCity` dinormalisasi server: trim, spasi ganda dibuang, Title Case. `"ondel  "` → `"Ondel"`.
 - `color` dan `noteRef` opsional. Ditambahkan karena nota asli menulis motif dan warna jadi satu ("ondel oren gold"). Form FE yang hanya punya tanggal, motif, jumlah, asal tetap valid.
 - **Tidak disimpan:** harga, total, DP, nama dan kontak pelanggan (batas pemakaian data di Project Plan).
-- `dataSource` wajib `real` atau `dummy`. Playbook melarang data dummy tampil seolah data asli.
+- `dataSource` hanya boleh `real` atau `dummy`. Di request `POST /orders` opsional (default `real`); di response selalu ada. Untuk impor, apakah wajib diisi masih dibahas di #21. Playbook melarang data dummy tampil seolah data asli.
 
 Pesan validasi (dipakai skenario uji Project Plan):
 
@@ -187,7 +187,7 @@ Jadi `POST /summary` di back-end praktis tidak pernah gagal karena AI. Back-end 
 
 ## 7. Dataset deret waktu (DS → AI)
 
-File `monthly_series.csv`, bentuknya sama dengan yang dikirim back-end ke `/forecast`.
+File `data-science/data/processed/monthly_series.csv` (di-commit). Format *long*: satu baris = satu series × satu bulan. Isinya sama dengan yang dikirim back-end ke `/forecast`, tapi bentuknya berbeda: untuk `/forecast`, kelompokkan per `series_id`, urutkan per `month`, lalu ambil `month` dan `quantity` saja. Aturan series dan slug ada di §5.
 
 | Kolom | Tipe | Keterangan |
 |---|---|---|
@@ -222,6 +222,8 @@ FE sudah jalan sebelum kontrak ini ada. Yang perlu dicocokkan:
 - [ ] Interceptor 401.
 
 ## 10. Keputusan terbuka
+
+Celah lain yang ditemukan saat review onboarding (impor `dataSource`, batas 5000 baris, slug acuan, `Tidak Diketahui`, rentang dummy, validasi model) dikumpulkan di issue #21.
 
 | # | Pertanyaan | Usulan | Pemilik |
 |---|---|---|---|

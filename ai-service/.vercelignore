@@ -7,3 +7,4 @@ requirements-dev.txt
 pytest.ini
 Dockerfile
 .dockerignore
+training/

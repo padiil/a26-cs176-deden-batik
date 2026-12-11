@@ -2,7 +2,7 @@
 --
 -- Roles are created with a random password that nobody sees. Afterwards, the project owner
 -- opens Neon console -> Branch -> Roles, clicks "Reset password" on each role, and copies the
--- connection string straight into its secret store (Render env / DS member's .env).
+-- connection string straight into its secret store (back-end host env / DS member's .env).
 --
 -- Why not create the roles in the Neon UI? UI-created roles join neon_superuser, which would
 -- give ds_readonly far more than SELECT. SQL-created roles get only the grants below.

@@ -1,0 +1,11 @@
+# Data science notebooks (Python 3.12). Install: python -m pip install -r requirements.txt
+pandas>=2.2,<3
+numpy>=1.26
+matplotlib>=3.8
+seaborn>=0.13
+openpyxl>=3.1            # read/write .xlsx
+sqlalchemy>=2.0,<3
+psycopg[binary]>=3.2,<4  # PostgreSQL driver for SQLAlchemy (postgresql+psycopg://)
+python-dotenv>=1.0
+jupyter>=1.0
+ipykernel>=6.29          # lets VS Code use this .venv as a notebook kernel

@@ -18,6 +18,7 @@
 ## Safety
 
 - [ ] No `.env`, API keys, passwords, or raw UMKM data (note photos, customer names, prices)
+- [ ] Notebook outputs contain no customer names, prices, or connection strings (Clear All Outputs if the notebook reads raw data)
 - [ ] Dummy data is labelled `dummy`
 
 ## How it was tested

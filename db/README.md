@@ -1,6 +1,9 @@
 # Database (PostgreSQL on Neon)
 
-> **Proposal for Dwi to review.** Written to match API contract v0.1.0. If the back-end already has its own schema or uses an ORM/migration tool (Prisma, Knex, Drizzle...), keep that and port these tables/constraints into it instead of running both.
+> **The tables already exist on Neon.** Back-end code uses them as they are:
+> - Turn off ORM auto-migration (`sequelize.sync()`, `prisma migrate` / `db push`, Knex/Drizzle migrations). The `app_rw` role cannot create or alter tables, so these fail with `permission denied for schema public`.
+> - Schema change = new file `migrations/002_<name>.sql` in a PR. Fadhil (lead) runs it on Neon after merge. Never edit a migration that has already run.
+> - Written to match API contract v0.1.0.
 
 | File | What |
 |---|---|
@@ -40,17 +43,31 @@ The future-date rule for `order_date` lives in the back-end (Joi, Asia/Jakarta) 
      -f db/roles.sql
    ```
    Alternative without `psql`: create `app_rw` and `ds_readonly` in the Neon console (**Roles → New role**, Neon generates the password), then run the `GRANT` / `ALTER DEFAULT PRIVILEGES` lines of `roles.sql` in the SQL Editor, replacing `:"DBNAME"` with your database name (default `neondb`).
-4. Hand out connection strings:
-   - `app_rw` → Render env `DATABASE_URL` (back-end runtime)
+4. Hand out connection strings (private WhatsApp chat only, see `CONTRIBUTING.md`):
+   - `app_rw` on branch `main` → back-end host env `DATABASE_URL` (host not chosen yet, issue #11; use the **pooled** host)
    - `ds_readonly` → DS members' local `.env` as `DATABASE_URL_READONLY`
    - owner → only whoever runs migrations. Never in the app's runtime env.
 
-## Local Postgres (optional, Podman)
+## Branches: `main` and `dev`
+
+| Neon branch | Used by | Notes |
+|---|---|---|
+| `main` | Deployed back-end, demo, DS (`ds_readonly`) | Real + labelled dummy data |
+| `dev` | FE/BE on laptops (`app_rw`) | Copy of `main` made with Neon branching. Test imports and deletes go here |
+
+Create `dev` in the Neon console: **Branches → New branch** (parent `main`). Roles are copied, but their passwords are not shown: reset `app_rw` on the `dev` branch to get its connection string. Tracked in issue #18.
+
+When the schema changes, run the new migration on **both** branches.
+
+## Local Postgres (optional, Podman or Docker)
 
 ```bash
 podman run -d --rm --name pg -e POSTGRES_PASSWORD=local -p 5432:5432 docker.io/library/postgres:17-alpine
-psql postgresql://postgres:local@localhost:5432/postgres -f db/migrations/001_init.sql
+# Docker: same command with `docker` instead of `podman`
+podman exec -i pg psql -U postgres < db/migrations/001_init.sql
 ```
+
+Local `DATABASE_URL=postgresql://postgres:local@localhost:5432/postgres`. Most people should use the Neon `dev` branch instead; this is for working offline.
 
 ## Changing the schema
 

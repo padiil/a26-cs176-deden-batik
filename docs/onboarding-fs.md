@@ -1,18 +1,8 @@
 # Onboarding tim FS (front-end dan back-end)
 
-Untuk Najwa (FE) dan Dwi Arbi (BE). Semua kode capstone dikumpulkan di repo ini: di akhir proyek repo ini yang diunduh sebagai ZIP dan dikirim lewat form Project Brief, jadi FE dan BE juga harus ada di sini.
+Untuk Najwa (FE) dan Dwi Arbi (BE). Semua kode capstone dikumpulkan di repo ini. Di akhir proyek, repo inilah yang diunduh sebagai ZIP dan dikirim lewat form Project Brief, jadi FE dan BE juga harus ada di sini.
 
-Alur PR, aturan commit, dan aturan rahasia ada di [`CONTRIBUTING.md`](../CONTRIBUTING.md).
-
-## 0. Akses
-
-1. Terima undangan di https://github.com/padiil/a26-cs176-deden-batik/invitations (undangannya juga masuk ke email).
-2. Clone:
-   ```bash
-   git clone git@github.com:padiil/a26-cs176-deden-batik.git        # SSH
-   git clone https://github.com/padiil/a26-cs176-deden-batik.git    # atau HTTPS
-   ```
-3. Akses board [Project #6](https://github.com/users/padiil/projects/6) terpisah dari akses repo. Kalau board belum bisa dibuka, kabari Fadhil.
+Sebelum mulai, selesaikan dulu [`CONTRIBUTING.md`](../CONTRIBUTING.md) bagian 1 dan 2: Git Bash, Node.js, identitas git, undangan, dan clone. Semua perintah di bawah dijalankan di **Git Bash**, dari folder hasil clone (`a26-cs176-deden-batik`), kecuali disebut lain.
 
 ## 1. Baca dulu
 
@@ -22,7 +12,8 @@ Alur PR, aturan commit, dan aturan rahasia ada di [`CONTRIBUTING.md`](../CONTRIB
 | [`api/api-notes.md`](api/api-notes.md) | §1 Konvensi, §8 Environment variable | FE, BE |
 | [`api/api-notes.md`](api/api-notes.md) | §2–§6: model `Order`, impor, metrik dashboard, prediksi, ringkasan | BE |
 | [`api/api-notes.md`](api/api-notes.md) | §9 Checklist sinkron FE | FE |
-| [`../db/migrations/001_init.sql`](../db/migrations/001_init.sql) | Tabel yang sudah dibuat di Neon | BE |
+| [`../db/migrations/001_init.sql`](../db/migrations/001_init.sql) | Tabel yang **sudah dibuat** di Neon | BE |
+| Issue #21 | Hal di kontrak yang belum diputuskan | FE, BE |
 
 ## 2. Pindahkan kode lama
 
@@ -32,24 +23,36 @@ Issue: FE #13, BE #20.
 
 ### a. Cek riwayat repo lama
 
-Jalankan di folder repo lama:
+Pindah ke folder repo lama, lalu jalankan:
 
 ```bash
+git fetch --all
+# 1. file rahasia yang pernah ter-commit
 git log --all --name-only --format= | sort -u | grep -E '(^|/)\.env(\..+)?$|\.pem$|\.key$' | grep -v '\.example$'
-git log --all --name-only --format= | grep -c '^node_modules/'
+# 2. isi yang mirip rahasia (connection string, password, key)
+git log --all -p | grep -n -i -E 'postgres(ql)?://|mongodb(\+srv)?://|secret|api_?key|password' | head -50
+# 3. node_modules yang pernah ter-commit
+git log --all --name-only --format= | grep -c -E '(^|/)node_modules/'
 ```
 
-- Perintah pertama kosong dan perintah kedua `0`: aman, pakai cara **b**.
-- Perintah pertama mengeluarkan nama file: rahasia pernah ter-commit. Pakai cara **c**, lalu kabari Fadhil supaya nilai rahasianya diganti di layanannya.
-- Perintah kedua lebih dari `0`: `node_modules` pernah ter-commit dan riwayatnya besar. Pakai cara **c**.
+Cara membaca hasilnya:
+
+| Hasil | Artinya | Langkah |
+|---|---|---|
+| Perintah 1 kosong, perintah 2 hanya menampilkan **nama** variable (mis. `process.env.JWT_SECRET`), perintah 3 = `0` | Aman | Cara **b** |
+| Perintah 1 menampilkan nama file, atau perintah 2 menampilkan **nilai asli** (password, `postgres://user:pass@...`) | Rahasia pernah ter-commit | Cara **c**, lalu ganti nilai rahasia itu di layanannya. Rahasia milikmu sendiri (DB pribadi, key pribadi) kamu ganti sendiri; rahasia tim → kabari Fadhil (lead) |
+| Perintah 3 lebih dari `0` | `node_modules` pernah ter-commit, riwayatnya besar | Cara **c** |
 
 ### b. Impor dengan riwayat commit (disarankan)
 
-Riwayat commit kamu ikut pindah, jadi kontribusi tetap tercatat atas nama kamu. Tidak perlu `git subtree`, cukup git biasa. Contoh untuk FE; untuk BE ganti `frontend` → `backend` dan `13` → `20`:
+Riwayat commit kamu ikut pindah, jadi kontribusimu tetap tercatat. Cukup git biasa, tidak perlu `git subtree`.
+
+Contoh untuk FE. Untuk BE, ganti `frontend` → `backend` dan `13` → `20`:
 
 ```bash
-cd a26-cs176-deden-batik
-git switch main && git pull
+cd ../a26-cs176-deden-batik        # kembali ke folder hasil clone (sesuaikan path-nya)
+git switch main
+git pull
 git switch -c chore/13-import-frontend
 
 git remote add old https://github.com/<username>/<repo-lama>.git
@@ -58,86 +61,152 @@ git fetch old
 git merge -s ours --no-commit --allow-unrelated-histories old/main
 git read-tree --prefix=frontend/ -u old/main
 git commit -m "chore: import frontend from <repo-lama> with history"
-git remote remove old
 
 git push -u origin chore/13-import-frontend
 ```
 
-Buka PR. Saat merge, pilih **Create a merge commit**, bukan squash. Squash akan membuang riwayat commit lama.
+Buka PR dengan `Refs #13` (bukan `Closes`, karena issue-nya belum selesai sampai langkah d). Saat merge, pilih **Create a merge commit**, bukan squash. Squash akan membuang riwayat commit lama.
+
+Setelah impor, **berhenti commit di repo lama**. Kalau terlanjur ada commit baru di sana, tarik dengan:
+
+```bash
+git fetch old
+git merge -X subtree=frontend/ old/main
+```
+
+Kalau semua sudah pindah, hapus remote-nya: `git remote remove old`.
 
 ### c. Cadangan: salin tanpa riwayat
 
-Salin isi repo lama ke `frontend/` (atau `backend/`) **tanpa** `.git/`, `node_modules/`, `dist/`, dan `.env`. Lalu commit `chore: import frontend from <repo-lama> (without history)` dan buka PR seperti biasa.
+Salin isi repo lama ke `frontend/` (atau `backend/`) **tanpa** `.git/`, `node_modules/`, `dist/`, dan `.env`. Lalu commit `chore: import frontend from <repo-lama> (without history)` dan buka PR seperti biasa (squash boleh).
 
 ### d. Lengkapi di PR yang sama
 
 - [ ] `README.md` di dalam folder: cara install, run, dan test.
 - [ ] `.env.example` berisi semua variable dari api-notes §8, tanpa nilai rahasia.
 - [ ] Script di `package.json`: FE `dev` dan `build`; BE `dev` dan `start` (plus `test` kalau ada).
-- [ ] `npm install && npm run dev` jalan dari clone baru.
+- [ ] Dari clone baru, `npm install` lalu `npm run dev` jalan.
 
-Setelah PR di-merge, archive repo lama: Settings → General → Danger Zone → **Archive this repository**. Mulai sekarang semua kerja di repo ini.
+Khusus BE:
+
+- **Tabel sudah ada di Neon** (`db/migrations/001_init.sql`). Kode BE memakai tabel itu apa adanya. Matikan `sequelize.sync()`, `prisma migrate`/`db push`, atau auto-migrate lain. Role `app_rw` memang tidak bisa membuat atau mengubah tabel.
+- Perlu ubah skema? Buat file baru `db/migrations/002_<ringkas>.sql` lewat PR. Fadhil yang menjalankannya di Neon.
+- Daftarkan route `/orders/options` dan `/orders/import/template` **sebelum** `/orders/:id` di Express. Kalau terbalik, `/orders/options` tertangkap sebagai `:id`.
+
+Setelah PR di-merge, rapikan repo lama:
+
+1. Kalau repo lama **publik**, jadikan Private dulu: Settings → General → Danger Zone → Change visibility.
+2. Archive: Settings → General → Danger Zone → **Archive this repository**.
+
+Mulai sekarang semua kerja di repo ini.
 
 ## 3. Kerja paralel tanpa tunnel
 
-FE tidak perlu menunggu laptop BE menyala, dan BE tidak perlu menunggu layanan AI.
+FE tidak perlu menunggu laptop BE menyala, dan BE tidak perlu menunggu layanan AI. Mock memakai **Prism versi 5.14.2**. Versi terbarunya butuh Node 24, jadi versinya selalu ditulis.
 
-**FE sehari-hari: mock dari kontrak**
+### FE sehari-hari: mock dari kontrak
+
+Terminal 1, dari root repo (biarkan tetap jalan):
 
 ```bash
-npx @stoplight/prism-cli mock docs/api/backend.openapi.yaml     # http://127.0.0.1:4010
+npx @stoplight/prism-cli@5.14.2 mock docs/api/backend.openapi.yaml     # http://127.0.0.1:4010
 ```
 
 `frontend/.env`:
+
 ```
 VITE_API_BASE_URL=http://127.0.0.1:4010
 ```
 
-Mock membalas dengan contoh dari YAML. Datanya tidak tersimpan (POST tidak benar-benar menambah data), jadi mock dipakai untuk membangun tampilan. Untuk menguji tampilan error, kirim header `Prefer: code=404` (atau kode lain yang ada di kontrak).
+Catatan mock:
 
-**BE sehari-hari: jalan lokal, layanan AI di-mock**
+- Mock membalas dengan contoh dari YAML. Datanya tidak tersimpan (POST tidak benar-benar menambah data), jadi mock dipakai untuk membangun tampilan.
+- Mock **memeriksa token**: semua endpoint selain `/auth/login` dan `/health` membalas 401 tanpa header `Authorization: Bearer ...`. Login dulu ke mock; token apa pun diterima.
+- Di kode, tulis path tanpa `/api/v1` (mis. `/orders`). Prefix `/api/v1` hanya ada di `VITE_API_BASE_URL` untuk BE asli.
+- Untuk menguji tampilan error, kirim header `Prefer: code=404` (atau kode lain yang ada di kontrak), misalnya sementara di config Axios. Request-nya tetap harus valid menurut kontrak (mis. `id` berformat UUID); kalau tidak, mock membalas 422 lebih dulu.
+- Setelah mengubah `.env`, matikan lalu jalankan lagi `npm run dev`.
+
+### BE sehari-hari: jalan lokal, layanan AI di-mock
+
+Terminal 1, dari root repo:
 
 ```bash
-npx @stoplight/prism-cli mock -p 4011 docs/api/ai-service.openapi.yaml   # http://127.0.0.1:4011
+npx @stoplight/prism-cli@5.14.2 mock -p 4011 docs/api/ai-service.openapi.yaml   # http://127.0.0.1:4011
 ```
 
-`backend/.env` (lokal):
+`backend/.env` untuk lokal:
+
 ```
+PORT=3000
+DATABASE_URL=<branch dev, minta ke Fadhil (lead)>
+JWT_SECRET=<buat sendiri, lihat bagian 4>
+JWT_EXPIRES_IN=8h
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD_HASH='<hash, lihat bagian 4>'
 AI_SERVICE_URL=http://127.0.0.1:4011
 AI_SERVICE_KEY=isi-bebas-untuk-mock
 CORS_ORIGIN=http://localhost:5173
-DATABASE_URL=<minta ke Fadhil lewat DM>
 ```
 
-Untuk mencoba layanan AI yang asli, `AI_SERVICE_URL=https://a26-cs176-ai.vercel.app` dan `AI_SERVICE_KEY` diminta ke Fadhil lewat DM.
+`DATABASE_URL` untuk lokal mengarah ke **branch `dev`** database Neon (salinan terpisah). Data uji coba (impor, hapus) tidak mengganggu data demo dan data yang dibaca tim DS.
 
-**Integrasi: FE ke BE asli**
+Untuk mencoba layanan AI yang asli: `AI_SERVICE_URL=https://a26-cs176-ai.vercel.app`, dan `AI_SERVICE_KEY` diminta ke Fadhil (lead).
 
-Karena FE dan BE ada di repo yang sama, siapa pun bisa menjalankan keduanya di laptopnya sendiri:
+### Integrasi: FE ke BE asli
+
+Karena FE dan BE ada di repo yang sama, siapa pun bisa menjalankan keduanya di laptopnya sendiri. Butuh `backend/.env` (lihat di atas) dan dua terminal, masing-masing dibuka dari root repo:
+
+Terminal 1, back-end:
 
 ```bash
-git pull
-cd backend && npm install && npm run dev       # http://localhost:3000/api/v1
-cd frontend && npm install && npm run dev      # http://localhost:5173
+cd backend
+npm install
+npm run dev          # http://localhost:3000/api/v1
+```
+
+Terminal 2, front-end:
+
+```bash
+cd frontend
+npm install
+npm run dev          # http://localhost:5173
 ```
 
 `frontend/.env`:
+
 ```
 VITE_API_BASE_URL=http://localhost:3000/api/v1
 ```
 
-**Nanti: staging.** Setelah host BE dipilih (#11), BE ter-deploy otomatis tiap merge ke `main`. FE tinggal mengarahkan `VITE_API_BASE_URL` ke URL staging.
+### Nanti: staging
+
+Setelah host BE dipilih (#11), BE ter-deploy otomatis dari `main`. FE tinggal mengarahkan `VITE_API_BASE_URL` ke URL staging. Untuk FE di Vercel, baca juga [`CONTRIBUTING.md`](../CONTRIBUTING.md) bagian 6 (batas Vercel gratis).
 
 ## 4. Rahasia
 
 | Variable | Siapa | Dari mana |
 |---|---|---|
-| `DATABASE_URL` | BE | Fadhil, lewat DM (role `app_rw` di Neon) |
-| `AI_SERVICE_KEY` | BE | Fadhil, lewat DM. Untuk mock, isi bebas |
-| `JWT_SECRET` | BE | Buat sendiri untuk lokal: `openssl rand -hex 32` |
+| `DATABASE_URL` (branch `dev`) | BE; FE kalau menjalankan BE sendiri | Fadhil (lead), lewat chat pribadi WhatsApp |
+| `AI_SERVICE_KEY` | BE | Fadhil (lead), hanya untuk layanan AI asli. Untuk mock, isi bebas |
+| `JWT_SECRET` | BE | Buat sendiri (perintah di bawah) |
+| `ADMIN_PASSWORD_HASH` | BE | Buat sendiri dari password lokal (perintah di bawah) |
 | `VITE_API_BASE_URL` | FE | Bukan rahasia |
 
-Semua variable `VITE_*` ikut ter-bundle ke browser dan bisa dibaca siapa saja. Jangan pernah menaruh rahasia di variable `VITE_*`.
+Membuat `JWT_SECRET`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Membuat `ADMIN_PASSWORD_HASH`. Jalankan di folder `backend/` setelah `npm install`. Kalau BE memakai paket `bcrypt`, ganti `bcryptjs` jadi `bcrypt`:
+
+```bash
+node -e "console.log(require('bcryptjs').hashSync('password-lokal-kamu', 10))"
+```
+
+Hash berisi tanda `$`, jadi di `.env` bungkus dengan tanda kutip tunggal seperti contoh di atas.
+
+Semua variable `VITE_*` ikut ter-bundle ke browser dan bisa dibaca siapa saja. **Jangan pernah menaruh rahasia di variable `VITE_*`.**
 
 ## 5. Urutan pengerjaan
 
@@ -147,18 +216,18 @@ Semua variable `VITE_*` ikut ter-bundle ke browser dan bisa dibaca siapa saja. J
 |---|---|---|
 | 1 | #20 Pindahkan kode BE | Dasar untuk semua issue BE berikutnya |
 | 2 | #5 Auth admin | FE butuh login paling awal |
-| 3 | #6 CRUD pesanan | |
+| 3 | #6 CRUD pesanan | Butuh `DATABASE_URL` branch `dev` (#18) |
 | 4 | #7 Impor CSV/XLSX | |
-| 5 | #8 Dashboard | Definisi metrik dari Insiroh (api-notes §4) |
+| 5 | #8 Dashboard | Definisi metrik dari Insiroh (api-notes §4, #21) |
 | 6 | #9 Prediksi | Panggil layanan AI `/forecast` |
-| 7 | #10 Ringkasan | Panggil layanan AI `/summary`, siapkan cadangan |
+| 7 | #10 Ringkasan | Panggil layanan AI `/summary`, siapkan template cadangan |
 | paralel | #11 Host BE | Bisa dikerjakan setelah #20 |
 
 **FE (Najwa)**
 
 | Urutan | Issue | Catatan |
 |---|---|---|
-| 1 | #13 Pindahkan kode FE + deploy Vercel | |
+| 1 | #13 Pindahkan kode FE + deploy Vercel | Baca batas Vercel gratis di CONTRIBUTING bagian 6 |
 | 2 | #12 Sinkron dengan kontrak | Checklist api-notes §9 |
 
-Kalau ada yang tidak jelas di kontrak, tanya di issue terkait atau buka issue baru berlabel `contract`, supaya jawabannya tercatat.
+Kalau ada yang tidak jelas di kontrak, tanya di issue terkait atau tambahkan ke #21, supaya jawabannya tercatat.

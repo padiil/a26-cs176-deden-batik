@@ -25,6 +25,7 @@ Vercel (FE) ──▶ Express (host: TBD) ──X-API-Key──▶ Vercel: FastA
 
 - **Satu pemilik per layanan.** Anggota lain diundang lewat fitur tim/collaborator layanan itu. **Jangan bagi password akun.**
 - Rahasia (connection string, API key) hanya disimpan di: env layanan (Vercel / host BE), `.env` lokal yang di-ignore git, dan password manager. **Tidak lewat grup WhatsApp, tidak di kode, tidak di screenshot, tidak di chat AI.**
+- Mengirim rahasia ke anggota: chat pribadi WhatsApp, lalu pesannya dihapus setelah ditempel ke `.env` (lihat `CONTRIBUTING.md` bagian 8).
 - Bocor? Ganti (rotate) di layanannya, jangan cuma hapus pesannya.
 
 | Layanan | Pemilik | Yang diundang |
@@ -36,7 +37,18 @@ Vercel (FE) ──▶ Express (host: TBD) ──X-API-Key──▶ Vercel: FastA
 | Gemini API key | Fadhil | — (hanya di env Vercel layanan AI) |
 | Vercel | Najwa | — (paket Hobby tidak mendukung tim) |
 
-Fitur undang anggota di paket gratis bisa berubah. Kalau tidak tersedia, pemilik yang mengurus deploy dan anggota lain bekerja lewat GitHub (deploy otomatis tiap push ke `main`).
+### Batas Vercel Hobby + repo private
+
+Vercel paket Hobby tidak mendukung kolaborasi di repo private: deploy otomatis hanya jalan untuk commit yang **author-nya pemilik akun Vercel** ([Vercel docs](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)). Squash merge memakai author pembuat PR, jadi PR anggota lain tetap masuk `main` tapi tidak ter-deploy.
+
+Aturan sementara:
+
+| Project | Pemilik | Kalau ada PR orang lain yang perlu segera live |
+|---|---|---|
+| Layanan AI (`ai-service/`) | Fadhil | Fadhil memicu deploy: `git commit --allow-empty -m "chore: trigger deploy" && git push` di `main` |
+| Front-end (`frontend/`) | Najwa | Ikut ter-deploy saat PR Najwa berikutnya di-merge (Vercel men-deploy isi `main` terbaru) |
+
+Semua anggota wajib memakai `git config user.email` = email terverifikasi di GitHub; kalau tidak, commit pemilik sendiri pun bisa diblokir. Solusi permanen (deploy lewat GitHub Actions + Vercel CLI): issue #22.
 
 ## Ringkasan env
 
@@ -82,6 +94,8 @@ Role `app_rw` dan `ds_readonly` dibuat dengan password acak yang tidak pernah di
    - `ds_readonly` → kirim privat ke Fadil D. dan Insiroh untuk `.env` lokal mereka
 3. Jangan simpan di catatan bersama. Reset lagi kapan pun kalau bocor.
 
+Branch **`dev`** (untuk FE/BE di laptop, supaya data uji coba tidak masuk data demo): Neon console → **Branches → New branch** dari `main`, lalu reset password `app_rw` di branch `dev` dan kirim connection string-nya ke Dwi Arbi dan Najwa. Migrasi baru dijalankan di kedua branch. Detail: [`db/README.md`](../db/README.md).
+
 Owner (`neondb_owner`) hanya untuk migrasi, tidak dipakai aplikasi.
 
 Free tier Neon menidurkan compute saat idle; query pertama setelah tidur sedikit lebih lambat.
@@ -96,9 +110,9 @@ Sudah live: project Vercel `a26-cs176-ai`, URL **https://a26-cs176-ai.vercel.app
 4. Deploy. Cek: `curl https://a26-cs176-ai.vercel.app/health` → `{"status":"ok",...}`. Swagger: `/docs`.
 
 Catatan:
-- Push ke `main` yang mengubah `ai-service/` otomatis redeploy.
+- Push ke `main` yang mengubah `ai-service/` otomatis redeploy **hanya untuk commit Fadhil**. Commit anggota lain: lihat "Batas Vercel Hobby" di atas.
 - Function timeout 30 detik (`ai-service/vercel.json`). Cold start serverless beberapa detik, jauh lebih cepat dari instance yang tidur.
-- Batas bundle 500 MB: model dikonversi ke ONNX/TFLite.
+- Batas bundle 500 MB: model diekspor ke ONNX dan dijalankan dengan `onnxruntime`. File model inferensi di-commit di `ai-service/models/` (Vercel deploy dari git); lihat `ai-service/README.md` → Model.
 - Function serverless tidak menyimpan state antar request. Layanan AI memang stateless, jadi aman.
 
 ### `AI_SERVICE_KEY` (rahasia bersama AI ↔ BE)
@@ -125,8 +139,10 @@ Apa pun hostnya: env dari tabel di atas, health check `/api/v1/health`.
 
 ## 5. Vercel — front-end
 
-1. vercel.com (login GitHub) → Add New → Project → pilih repo FE.
-2. Framework: Vite, Root Directory `frontend` (kalau monorepo).
+Pemilik project: Najwa (akun Vercel sendiri). Baca dulu "Batas Vercel Hobby" di atas.
+
+1. vercel.com (login GitHub) → Add New → Project → import `padiil/a26-cs176-deden-batik`. Kalau repo tidak muncul, kabari Fadhil supaya Vercel GitHub App diberi akses ke repo ini.
+2. Framework: Vite, **Root Directory `frontend`**. Di pengaturan Root Directory, aktifkan opsi *skip deployments when there are no changes to the root directory*, supaya push BE/DS/AI tidak memicu build FE.
 3. Environment Variables: `VITE_API_BASE_URL`.
 4. React Router butuh rewrite supaya refresh di halaman dalam tidak 404. Tambah `frontend/vercel.json`:
    ```json
@@ -147,7 +163,9 @@ Apa pun hostnya: env dari tabel di atas, health check `/api/v1/health`.
 - [x] Branch protection `main`
 - [ ] Collaborator: Najwa, Dwi Arbi diundang; Fadil D., Insiroh, Iqbal belum
 - [x] Neon: project, skema, role `app_rw` dan `ds_readonly`
-- [ ] Neon: reset password role → connection string ke host BE dan DS
+- [ ] Neon: reset password role → connection string ke host BE dan DS (#18)
+- [ ] Neon: branch `dev` + connection string `app_rw` dev ke Dwi Arbi dan Najwa (#18)
+- [ ] Deploy Vercel lewat GitHub Actions supaya PR semua anggota ter-deploy (#22)
 - [x] Vercel AI: `AI_SERVICE_KEY` terisi, `/health` OK, auth menolak key salah
 - [ ] Vercel AI: `GEMINI_API_KEY`, `GEMINI_MODEL`
 - [ ] Host BE dipilih, env terisi, `/api/v1/health` OK, `aiService: ok`

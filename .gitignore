@@ -26,8 +26,15 @@ venv/
 saved_model/
 
 # Private UMKM data (raw note photos, transcriptions with customer names/prices)
-data-science/data/raw/
-data-science/data/interim/
+# Only data-science/data/processed/ is committed.
+data-science/data/*
+!data-science/data/processed/
+data-science/**/*.jpg
+data-science/**/*.jpeg
+data-science/**/*.png
+data-science/**/*.heic
+data-science/**/*.xlsx
+data-science/**/*.xls
 
 # OS / editor
 .DS_Store
