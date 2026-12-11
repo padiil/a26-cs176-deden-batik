@@ -9,7 +9,7 @@ Kontrak resmi ada di dua file OpenAPI:
 
 File ini berisi aturan yang tidak bisa ditulis di OpenAPI: definisi metrik, aturan impor, logika fallback, dan keputusan yang belum final. **Baca keduanya.**
 
-Versi kontrak: **0.1.0 (draft)**, 30 November 2026.
+Versi kontrak: **0.2.0**, 12 Desember 2026. Perubahan dari 0.1.0 ada di [Changelog](#changelog).
 
 ```
 React (Vercel) ──▶ Express /api/v1 (host #11) ──X-API-Key──▶ FastAPI (Vercel) ──▶ Gemini
@@ -59,13 +59,51 @@ Layanan AI: Swagger otomatis di `/docs` dari model Pydantic. Bentuknya harus sam
 
 FE: interceptor Axios menangani 401 (`UNAUTHORIZED`, `TOKEN_EXPIRED`) dengan menghapus token lalu redirect ke login.
 
+### Akun admin dan password (sejak 0.2.0)
+
+Akun admin disimpan di tabel `admins` ([`002_admins.sql`](../../db/migrations/002_admins.sql)), bukan di env. Satu akun, tanpa fitur daftar.
+
+| Kebutuhan | Cara |
+|---|---|
+| Ganti password | Menu di aplikasi setelah login → `PUT /auth/password` (password lama + baru). Balasannya token baru; token lama ditolak sejak saat itu |
+| Lupa password | Admin menghubungi pengelola teknis. Pengelola menjalankan `npm run reset-password` di folder `backend/` |
+| Akun pertama / serah terima ke UMKM | Sama: `npm run reset-password` membuat akun kalau belum ada |
+
+`npm run reset-password` (milik BE):
+
+1. Minta konfirmasi, lalu membuat password sementara acak 12 karakter.
+2. Menyimpan **hash**-nya, `must_change_password = true`, `password_changed_at = now()` (semua token lama ikut tidak berlaku).
+3. Menampilkan password sementara **sekali** di terminal. Tidak ditulis ke file atau log.
+4. Pengelola mengirim password itu lewat chat pribadi atau telepon, bukan grup, lalu menghapus pesannya setelah dipakai.
+
+Selama `user.mustChangePassword` bernilai `true` (ada di respons login dan `GET /auth/me`):
+
+- FE langsung membuka halaman "Buat password baru" dan mengunci halaman lain.
+- BE menolak semua endpoint selain `POST /auth/login`, `GET /auth/me`, `PUT /auth/password`, dan `GET /health` dengan **403 `PASSWORD_CHANGE_REQUIRED`**. FE menangani 403 ini dengan membuka halaman tadi, **bukan** logout.
+
+Aturan `PUT /auth/password`:
+
+| Input | `field` | `message` |
+|---|---|---|
+| password lama salah | `currentPassword` | Password lama salah. |
+| password baru < 8 karakter | `newPassword` | Password baru minimal 8 karakter. |
+| password baru > 72 karakter (batas bcrypt) | `newPassword` | Password baru maksimal 72 karakter. |
+| password baru sama dengan lama | `newPassword` | Password baru harus berbeda dari password lama. |
+
+Password lama salah = **400**, bukan 401. Kalau 401, interceptor FE akan me-logout admin yang sedang mengetik. Percobaan salah dihitung ke rate limit yang sama dengan login.
+
+Tidak ada endpoint "lupa password" publik: reset lewat email butuh layanan email, token reset, dan pembatasan percobaan, dan akunnya hanya satu. Halaman login cukup menulis "Lupa password? Hubungi pengelola teknis."
+
 ## 2. Model `Order`
 
 - Satu baris = satu jenis barang dalam satu nota. Nota Deden Batik bisa berisi puluhan baris (nota 8 Juni 2026 punya 27), jadi `noteRef` dipakai untuk mengelompokkan.
 - `motif` dan `customerCity` dinormalisasi server: trim, spasi ganda dibuang, Title Case. `"ondel  "` → `"Ondel"`.
 - `color` dan `noteRef` opsional. Ditambahkan karena nota asli menulis motif dan warna jadi satu ("ondel oren gold"). Form FE yang hanya punya tanggal, motif, jumlah, asal tetap valid.
 - **Tidak disimpan:** harga, total, DP, nama dan kontak pelanggan (batas pemakaian data di Project Plan).
-- `dataSource` hanya boleh `real` atau `dummy`. Di request `POST /orders` opsional (default `real`); di response selalu ada. Untuk impor, apakah wajib diisi masih dibahas di #21. Playbook melarang data dummy tampil seolah data asli.
+- `dataSource` hanya boleh `real` atau `dummy`. Di request `POST /orders` opsional (default `real`); di response selalu ada. Di **impor wajib** (bagian 3). Playbook melarang data dummy tampil seolah data asli.
+- **Motif tidak punya endpoint sendiri** (tidak ada `/motif`). Daftar motif = nilai unik dari pesanan (`GET /orders/options` → `motifs`); motif baru otomatis masuk daftar begitu dipakai di pesanan. Supaya salah ketik tidak jadi motif baru, form FE menampilkan saran dari `motifs` dan meminta konfirmasi ("Motif baru, lanjutkan?") kalau nilainya belum ada di daftar. Sisa salah ketik dirapikan DS saat cleaning.
+- **Filter `motif` dan `customerCity` di `GET /orders` = cocok persis** setelah normalisasi. FE mengisinya lewat combobox dari `GET /orders/options` (ketik "jaka" → saran "Jakarta" → dipilih). Cocok sebagian sengaja tidak dipakai: filter "Bandung" akan ikut menangkap "Bandung Barat", sehingga angkanya beda dengan dashboard per kota. Untuk cari teks bebas, pakai `q`.
+- **Urutan hasil `q`.** Kalau `q` diisi dan `sort` tidak dikirim: (1) motif sama persis dengan `q`, (2) motif diawali `q`, (3) sisanya (motif mengandung `q`, atau cocok di warna/asal/nota). Di tiap kelompok, `orderDate` terbaru dulu. Contoh `q=parang`: "Parang" → "Parang Rusak" → "Batik Parang Seling". Kalau `sort` dikirim, `sort` yang dipakai.
 
 Pesan validasi (dipakai skenario uji Project Plan):
 
@@ -104,6 +142,7 @@ Aturan:
 - File terbaca → selalu 200, walau `imported` = 0. FE menampilkan gagal kalau `imported === 0`.
 - Cek tipe file dari ekstensi **dan** isi (parse/magic bytes), bukan `Content-Type` saja. `.pdf` → 415 dari server, bukan hanya dicegah `accept` di input FE.
 - Batas: 2 MB, 5000 baris data.
+- **`dataSource` wajib** (`real` atau `dummy`) dan berlaku untuk semua baris di file. Kosong → 400 `VALIDATION_ERROR`, `field: dataSource`, "Pilih jenis data: asli atau dummy." Form impor FE memakai pilihan "Data asli" / "Data dummy" **tanpa pilihan bawaan**, supaya file dummy tidak tersimpan sebagai data asli karena lupa memilih.
 
 ## 4. Metrik dashboard (pemilik: Insiroh)
 
@@ -204,7 +243,7 @@ Split latih/uji berdasarkan waktu: 6 bulan terakhir = data uji.
 | Bagian | Variable |
 |---|---|
 | FE | `VITE_API_BASE_URL` |
-| BE | `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN=8h`, `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `AI_SERVICE_URL`, `AI_SERVICE_KEY`, `CORS_ORIGIN` |
+| BE | `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN=8h`, `AI_SERVICE_URL`, `AI_SERVICE_KEY`, `CORS_ORIGIN`. Sejak 0.2.0 tidak ada lagi `ADMIN_USERNAME`/`ADMIN_PASSWORD_HASH`: akun admin di tabel `admins` |
 | AI | `AI_SERVICE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS=10`, `MODEL_PATH` |
 
 Tiap folder menyertakan `.env.example` tanpa nilai rahasia.
@@ -220,6 +259,10 @@ FE sudah jalan sebelum kontrak ini ada. Yang perlu dicocokkan:
 - [ ] Kartu ringkasan menampilkan `facts` dan menangani `source: template`.
 - [ ] Label "Mengandung data dummy".
 - [ ] Interceptor 401.
+- [ ] (0.2.0) Halaman ganti password + halaman "Buat password baru" saat `user.mustChangePassword`; 403 `PASSWORD_CHANGE_REQUIRED` membuka halaman itu, bukan logout.
+- [ ] (0.2.0) Halaman dan panggilan "lupa password" dihapus; login menulis "Lupa password? Hubungi pengelola teknis."
+- [ ] (0.2.0) Motif: saran dari `/orders/options` + konfirmasi motif baru. Daerah: combobox dari `customerCities`.
+- [ ] (0.2.0) Form impor: pilihan asli/dummy wajib, tanpa pilihan bawaan.
 
 ## 10. Keputusan terbuka
 
@@ -236,4 +279,10 @@ Celah lain yang ditemukan saat review onboarding (impor `dataSource`, batas 5000
 
 ## Changelog
 
+- **0.2.0** (12 Des 2026), hasil pencocokan FE/BE dengan kontrak (PR kontrak v0.2.0):
+  - **Merusak klien lama:** `dataSource` wajib di `POST /orders/import`; `User` punya field wajib `mustChangePassword`; endpoint lain bisa membalas 403 `PASSWORD_CHANGE_REQUIRED`.
+  - Baru: `PUT /auth/password`, kode error `PASSWORD_CHANGE_REQUIRED`, tabel `admins` (migration 002), skrip `npm run reset-password`. Env `ADMIN_USERNAME`/`ADMIN_PASSWORD_HASH` dihapus.
+  - Ditulis: urutan relevansi `q`; filter `motif`/`customerCity` diisi dari `/orders/options`; tidak ada endpoint `/motif`.
+  - Contoh `facts` di `POST /summary` diisi.
+  - Deskripsi basi "Render" dan "Space URL" diganti.
 - **0.1.0** (30 Nov 2026): draft pertama.

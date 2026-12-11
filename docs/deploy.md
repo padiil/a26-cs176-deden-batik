@@ -57,7 +57,6 @@ Semua anggota wajib memakai `git config user.email` = email terverifikasi di Git
 | Host BE | `DATABASE_URL` | connection string role `app_rw` (Neon, **pooled**) |
 | | `JWT_SECRET` | `openssl rand -hex 32` |
 | | `JWT_EXPIRES_IN` | `8h` |
-| | `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` | hash bcrypt, bukan password asli |
 | | `AI_SERVICE_URL` | URL Vercel layanan AI, contoh `https://a26-cs176-ai.vercel.app` |
 | | `AI_SERVICE_KEY` | sama persis dengan di layanan AI |
 | | `CORS_ORIGIN` | URL Vercel FE |

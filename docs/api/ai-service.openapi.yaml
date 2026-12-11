@@ -7,7 +7,7 @@ info:
     Called **only by the Express back-end**, never by the browser.
 
     - Field names are snake_case (Python). The back-end maps them to camelCase.
-    - All endpoints except `GET /health` require the `X-API-Key` header (the Space URL is public).
+    - All endpoints except `GET /health` require the `X-API-Key` header (the Vercel URL is public).
     - Errors use the same envelope as the back-end: `{ success: false, error: { code, message, details? } }`.
       Override FastAPI's default 422 handler so Pydantic errors follow this shape.
     - Gemini failures never surface as 5xx: `/summary` falls back to a template and still returns 200.

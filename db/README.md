@@ -2,18 +2,19 @@
 
 > **The tables already exist on Neon.** Back-end code uses them as they are:
 > - Turn off ORM auto-migration (`sequelize.sync()`, `prisma migrate` / `db push`, Knex/Drizzle migrations). The `app_rw` role cannot create or alter tables, so these fail with `permission denied for schema public`.
-> - Schema change = new file `migrations/002_<name>.sql` in a PR. Fadhil (lead) runs it on Neon after merge. Never edit a migration that has already run.
-> - Written to match API contract v0.1.0.
+> - Schema change = new file with the next number (`migrations/003_<name>.sql`) in a PR. Fadhil (lead) runs it on Neon after merge. Never edit a migration that has already run.
+> - Matches API contract v0.2.0.
 
 | File | What |
 |---|---|
 | `migrations/001_init.sql` | Tables: `orders`, `dataset_state`, `forecast_runs`, `forecast_series`, `forecast_points`, `summaries` |
+| `migrations/002_admins.sql` | Table `admins` (contract v0.2.0): admin account and password hash. No account inside; the back-end script `npm run reset-password` creates it. `ds_readonly` has no access |
 | `roles.sql` | Roles `app_rw` (back-end) and `ds_readonly` (Data Science), for `psql` with password variables |
 | `roles_neon_console.sql` | Same roles for the Neon SQL Editor: random passwords nobody sees; reset them in the console to get connection strings |
 
 Tested on PostgreSQL 17 and 18: migration, constraints, triggers, and role permissions.
 
-**Applied on Neon** (project `a26-cs176-deden-batik`, db `deden_batik`, PG 18) on 30 Nov 2026: `001_init.sql` + `roles_neon_console.sql`.
+**Applied on Neon** (project `a26-cs176-deden-batik`, db `deden_batik`, PG 18) on 30 Nov 2026: `001_init.sql` + `roles_neon_console.sql`. `002_admins.sql`: not yet (runs after the contract v0.2.0 PR is merged, on `main` and `dev`).
 
 ## Tables at a glance
 
@@ -30,10 +31,11 @@ The future-date rule for `order_date` lives in the back-end (Joi, Asia/Jakarta) 
 ## Setup on Neon
 
 1. Create the project (see `docs/deploy.md` → Neon). Copy the **owner** connection string into your local shell only.
-2. Run the migration:
+2. Run the migrations in order:
    ```bash
    psql "$DATABASE_URL_OWNER" -v ON_ERROR_STOP=1 -f db/migrations/001_init.sql
    ```
+   `002_admins.sql` revokes access from `ds_readonly`, so run it **after** step 3 (roles).
    No `psql` installed? Paste the file into the Neon console **SQL Editor** instead.
 3. Create the roles (needs `psql` because the passwords are passed as variables):
    ```bash
@@ -65,10 +67,13 @@ When the schema changes, run the new migration on **both** branches.
 podman run -d --rm --name pg -e POSTGRES_PASSWORD=local -p 5432:5432 docker.io/library/postgres:17-alpine
 # Docker: same command with `docker` instead of `podman`
 podman exec -i pg psql -U postgres < db/migrations/001_init.sql
+podman exec -i pg psql -U postgres < db/migrations/002_admins.sql   # fails on the REVOKE line unless roles.sql ran first; see below
 ```
 
 Local `DATABASE_URL=postgresql://postgres:local@localhost:5432/postgres`. Most people should use the Neon `dev` branch instead; this is for working offline.
 
+`002_admins.sql` refers to the `ds_readonly` role. On a local database without roles, create it first: `podman exec -i pg psql -U postgres -c "CREATE ROLE ds_readonly"`.
+
 ## Changing the schema
 
-Add a new numbered file (`002_...sql`). Never edit a migration that has already run on Neon.
+Add a new file with the next number (`003_...sql`). Never edit a migration that has already run on Neon.

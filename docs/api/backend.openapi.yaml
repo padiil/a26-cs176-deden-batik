@@ -1,12 +1,14 @@
 openapi: 3.1.0
 info:
   title: Deden Batik Admin API
-  version: 0.1.0
+  version: 0.2.0
   summary: Public REST API (Express) consumed by the admin web app.
   description: |
     Contract between the front-end (React) and back-end (Express) for capstone team A26-CS176.
 
     - All endpoints except `POST /auth/login` and `GET /health` require `Authorization: Bearer <token>`.
+    - While `user.mustChangePassword` is true, every endpoint except `POST /auth/login`, `GET /auth/me`,
+      `PUT /auth/password` and `GET /health` answers 403 `PASSWORD_CHANGE_REQUIRED`.
     - Field names are camelCase. Order dates are `YYYY-MM-DD` (Asia/Jakarta). Timestamps are ISO 8601 UTC.
     - Every response uses the `{ success, data, meta? }` or `{ success: false, error }` envelope.
     - User-facing `message` strings are in Bahasa Indonesia and can be shown as-is.
@@ -18,7 +20,7 @@ servers:
   - url: http://localhost:3000/api/v1
     description: Local
   - url: http://127.0.0.1:4010
-    description: Prism mock (`npx @stoplight/prism-cli mock docs/api/backend.openapi.yaml`)
+    description: Prism mock (`npx @stoplight/prism-cli@5.14.2 mock docs/api/backend.openapi.yaml`)
 security:
   - bearerAuth: []
 tags:
@@ -67,6 +69,7 @@ paths:
                   user:
                     username: admin
                     displayName: Admin Deden Batik
+                    mustChangePassword: false
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -104,6 +107,86 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /auth/password:
+    put:
+      tags: [Auth]
+      summary: Change the admin password
+      description: |
+        Also the only way out of `mustChangePassword` after `npm run reset-password`.
+        Returns a fresh token: tokens issued before the change are rejected from now on.
+        A wrong `currentPassword` is 400, not 401, so the FE does not log the admin out.
+        Wrong `currentPassword` counts toward the same rate limit as login.
+      operationId: changePassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+            example:
+              currentPassword: Sementara-7Hq2
+              newPassword: batik-deden-2026
+      responses:
+        '200':
+          description: Password changed; use the new token
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LoginResult'
+              example:
+                success: true
+                data:
+                  accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example2
+                  expiresAt: '2026-12-12T17:15:00Z'
+                  user:
+                    username: admin
+                    displayName: Admin Deden Batik
+                    mustChangePassword: false
+        '400':
+          description: Wrong current password or invalid new password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                wrongCurrent:
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Password belum bisa diganti. Periksa kolom yang ditandai.
+                      details:
+                        - field: currentPassword
+                          message: Password lama salah.
+                tooShort:
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Password belum bisa diganti. Periksa kolom yang ditandai.
+                      details:
+                        - field: newPassword
+                          message: Password baru minimal 8 karakter.
+                sameAsCurrent:
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Password belum bisa diganti. Periksa kolom yang ditandai.
+                      details:
+                        - field: newPassword
+                          message: Password baru harus berbeda dari password lama.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /orders:
     get:
       tags: [Orders]
@@ -112,26 +195,31 @@ paths:
       parameters:
         - name: q
           in: query
-          description: Case-insensitive search in motif, color, customerCity, noteRef.
+          description: |
+            Case-insensitive partial search in motif, color, customerCity, noteRef.
+            When `q` is set and `sort` is not sent, results are ordered by relevance:
+            (1) motif equals `q`, (2) motif starts with `q`, (3) every other match;
+            newest `orderDate` first inside each group. A `sort` value overrides this.
           schema: { type: string, maxLength: 100 }
         - name: motif
           in: query
-          description: Exact match after normalisation.
+          description: Exact match after normalisation. FE picks the value from `GET /orders/options` → `motifs`.
           schema: { type: string }
         - name: customerCity
           in: query
-          description: Exact match after normalisation.
+          description: |
+            Exact match after normalisation. FE picks the value from `GET /orders/options` → `customerCities`
+            (combobox: typing "jaka" suggests "Jakarta"). For partial text use `q`.
           schema: { type: string }
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
         - $ref: '#/components/parameters/DataSourceFilter'
         - name: sort
           in: query
-          description: Prefix `-` for descending.
+          description: Prefix `-` for descending. Default `-orderDate`, except when `q` is set (see `q`).
           schema:
             type: string
             enum: [orderDate, -orderDate, quantity, -quantity, motif, -motif, createdAt, -createdAt]
-            default: -orderDate
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
       responses:
@@ -155,6 +243,8 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
     post:
       tags: [Orders]
       summary: Create an order line
@@ -179,6 +269,8 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /orders/{id}:
     parameters:
@@ -192,6 +284,8 @@ paths:
           $ref: '#/components/responses/OrderOk'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
         '404':
           $ref: '#/components/responses/OrderNotFound'
     put:
@@ -211,6 +305,8 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
         '404':
           $ref: '#/components/responses/OrderNotFound'
     delete:
@@ -235,6 +331,8 @@ paths:
                           id: { type: string, format: uuid }
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
         '404':
           $ref: '#/components/responses/OrderNotFound'
 
@@ -258,6 +356,8 @@ paths:
                         $ref: '#/components/schemas/OrderOptions'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /orders/import:
     post:
@@ -275,14 +375,18 @@ paths:
           multipart/form-data:
             schema:
               type: object
-              required: [file]
+              required: [file, dataSource]
               properties:
                 file:
                   type: string
                   format: binary
                   description: .csv or .xlsx, max 2 MB, max 5000 data rows.
                 dataSource:
-                  $ref: '#/components/schemas/DataSource'
+                  type: string
+                  enum: [real, dummy]
+                  description: |
+                    Required (v0.2.0). Applies to every row in the file. The FE form has no
+                    preselected value, so dummy data is never saved as real by accident.
             encoding:
               file:
                 contentType: text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
@@ -323,6 +427,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
               examples:
+                missingDataSource:
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Data impor belum valid. Periksa kolom yang ditandai.
+                      details:
+                        - field: dataSource
+                          message: 'Pilih jenis data: asli atau dummy.'
                 missingColumns:
                   value:
                     success: false
@@ -340,6 +453,8 @@ paths:
                       message: File tidak berisi baris data.
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
         '413':
           description: File larger than 2 MB
           content:
@@ -380,6 +495,8 @@ paths:
                 2026-06-08,Ondel,Oren Gold,100,Jakarta,N-20260608-01
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /dashboard:
     get:
@@ -438,6 +555,8 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /forecast:
     get:
@@ -515,6 +634,8 @@ paths:
                       message: Horizon prediksi maksimal 3 bulan.
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
         '404':
           description: Unknown seriesId
           content:
@@ -555,6 +676,8 @@ paths:
                             enum: [queued, already_running]
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /summary:
     post:
@@ -608,12 +731,29 @@ paths:
                   text: 'Juni 2026: Ondel paling banyak dipesan (360 potong), sebagian besar dari Jakarta. Bulan depan diperkirakan sekitar 240–380 potong.'
                   source: gemini
                   fallbackReason: null
-                  facts: {}
+                  facts:
+                    dataSource: real
+                    totalQuantity: 520
+                    totalOrderLines: 14
+                    topMotifs:
+                      - { motif: Ondel, quantity: 360, share: 0.692 }
+                      - { motif: Kawung, quantity: 100, share: 0.192 }
+                      - { motif: Garis, quantity: 60, share: 0.115 }
+                    topCities:
+                      - { customerCity: Jakarta, quantity: 300, share: 0.577 }
+                      - { customerCity: Bandung, quantity: 140, share: 0.269 }
+                      - { customerCity: Tasikmalaya, quantity: 80, share: 0.154 }
+                    monthlyTrend:
+                      - { month: '2026-06', quantity: 520 }
+                    forecasts:
+                      - { seriesId: total, label: Total, lastActualQuantity: 520, nextMonth: '2026-07', value: 310, lower: 240, upper: 380 }
                   createdAt: '2026-11-30T09:25:00Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /summary/history:
     get:
@@ -642,6 +782,8 @@ paths:
                         $ref: '#/components/schemas/PaginationMeta'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /summary/{id}:
     get:
@@ -668,6 +810,8 @@ paths:
                         $ref: '#/components/schemas/Summary'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
         '404':
           description: Not found
           content:
@@ -683,7 +827,7 @@ paths:
   /health:
     get:
       tags: [Health]
-      summary: Service health; also used to wake Render and Neon before a demo
+      summary: Service health; also used to wake the back-end host and Neon before a demo
       operationId: getHealth
       security: []
       responses:
@@ -787,6 +931,17 @@ components:
                 error:
                   code: TOKEN_EXPIRED
                   message: Sesi berakhir. Silakan login kembali.
+    PasswordChangeRequired:
+      description: Admin logged in with a temporary password and must change it first (`PUT /auth/password`)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          example:
+            success: false
+            error:
+              code: PASSWORD_CHANGE_REQUIRED
+              message: Buat password baru terlebih dahulu.
     OrderNotFound:
       description: Order not found
       content:
@@ -861,6 +1016,7 @@ components:
         - UNAUTHORIZED
         - TOKEN_EXPIRED
         - INVALID_CREDENTIALS
+        - PASSWORD_CHANGE_REQUIRED
         - NOT_FOUND
         - ORDER_NOT_FOUND
         - SERIES_NOT_FOUND
@@ -906,10 +1062,28 @@ components:
 
     User:
       type: object
-      required: [username, displayName]
+      required: [username, displayName, mustChangePassword]
       properties:
         username: { type: string }
-        displayName: { type: string }
+        displayName:
+          type: string
+          description: From `admins.display_name` (default "Admin Deden Batik").
+        mustChangePassword:
+          type: boolean
+          description: |
+            true after `npm run reset-password` (temporary password). FE sends the admin straight
+            to the "Buat password baru" page and keeps other pages locked until it is false.
+
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, minLength: 1 }
+        newPassword:
+          type: string
+          minLength: 8
+          maxLength: 72
+          description: 8–72 characters (bcrypt limit), different from currentPassword.
 
     LoginResult:
       type: object
