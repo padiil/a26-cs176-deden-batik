@@ -10,6 +10,8 @@ info:
     - While `user.mustChangePassword` is true, every endpoint except `POST /auth/login`, `GET /auth/me`,
       `PUT /auth/password` and `GET /health` answers 403 `PASSWORD_CHANGE_REQUIRED`.
     - Field names are camelCase. Order dates are `YYYY-MM-DD` (Asia/Jakarta). Timestamps are ISO 8601 UTC.
+    - The production database holds **real orders only**. Dummy data lives only in local/dev databases
+      and in the data-science pipeline (api-notes §7).
     - Every response uses the `{ success, data, meta? }` or `{ success: false, error }` envelope.
     - User-facing `message` strings are in Bahasa Indonesia and can be shown as-is.
     - Behavioural rules that OpenAPI cannot express (metric definitions, import row numbering,
@@ -375,7 +377,7 @@ paths:
           multipart/form-data:
             schema:
               type: object
-              required: [file, dataSource]
+              required: [file]
               properties:
                 file:
                   type: string
@@ -384,9 +386,11 @@ paths:
                 dataSource:
                   type: string
                   enum: [real, dummy]
+                  default: real
                   description: |
-                    Required (v0.2.0). Applies to every row in the file. The FE form has no
-                    preselected value, so dummy data is never saved as real by accident.
+                    Applies to every row in the file. The FE form does **not** send or show it, so every
+                    import from the app is real data. `dummy` is only for seeding local/dev databases
+                    (api-notes §7); never on the production database.
             encoding:
               file:
                 contentType: text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
@@ -421,21 +425,12 @@ paths:
                       message: Asal pelanggan wajib diisi.
                   forecastRefresh: queued
         '400':
-          description: Empty file, missing required columns, or invalid form fields
+          description: Empty file or missing required columns
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
               examples:
-                missingDataSource:
-                  value:
-                    success: false
-                    error:
-                      code: VALIDATION_ERROR
-                      message: Data impor belum valid. Periksa kolom yang ditandai.
-                      details:
-                        - field: dataSource
-                          message: 'Pilih jenis data: asli atau dummy.'
                 missingColumns:
                   value:
                     success: false
@@ -561,23 +556,29 @@ paths:
   /forecast:
     get:
       tags: [Forecast]
-      summary: Latest stored forecast per series
+      summary: Latest stored forecast per series, monthly or weekly
       description: |
         Reads the last forecast stored in the database, so it still works while the AI service is asleep.
         Series = top 5 motifs + "Lainnya" + "Total". Use each series' `status` to decide what to render.
+        Forecasts are computed from **real orders only** and the model is refitted on every refresh.
       operationId: getForecast
       parameters:
+        - name: granularity
+          in: query
+          description: '`month` (periods `YYYY-MM`) or `week` (ISO weeks `YYYY-Www`, Monday–Sunday).'
+          schema: { type: string, enum: [month, week], default: month }
         - name: seriesId
           in: query
           description: e.g. `ondel`, `lainnya`, `total`. Omit for all series.
           schema: { type: string, pattern: '^[a-z0-9-]+$' }
         - name: horizon
           in: query
-          schema: { type: integer, minimum: 1, maximum: 3, default: 3 }
-        - name: historyMonths
+          description: 'Forecast periods to return: 1–3 for `month` (default 3), 1–4 for `week` (default 4).'
+          schema: { type: integer, minimum: 1, maximum: 4 }
+        - name: historyPoints
           in: query
-          description: Months of actual data returned for the chart.
-          schema: { type: integer, minimum: 1, maximum: 36, default: 12 }
+          description: 'Actual periods returned for the chart. Default 12 for `month`, 26 for `week`.'
+          schema: { type: integer, minimum: 1, maximum: 104 }
       responses:
         '200':
           description: Forecast
@@ -596,30 +597,31 @@ paths:
                 data:
                   generatedAt: '2026-11-30T09:20:00Z'
                   stale: false
-                  model: { name: GRU, version: '2026-12-05', intervalMethod: residual_quantile_80 }
-                  lastActualMonth: '2026-06'
+                  granularity: month
+                  model: { name: naive_baseline, version: '2026-12-12', intervalMethod: residual_quantile_80 }
+                  lastActualPeriod: '2026-06'
                   series:
                     - seriesId: ondel
                       label: Ondel
                       type: motif
                       status: ok
-                      monthsAvailable: 30
-                      minMonthsRequired: 6
-                      actual: [{ month: '2026-06', quantity: 360 }]
+                      pointsAvailable: 30
+                      minPointsRequired: 6
+                      actual: [{ period: '2026-06', quantity: 360 }]
                       forecast:
-                        - { month: '2026-07', value: 310, lower: 240, upper: 380 }
-                        - { month: '2026-08', value: 295, lower: 210, upper: 380 }
-                        - { month: '2026-09', value: 330, lower: 230, upper: 430 }
+                        - { period: '2026-07', value: 310, lower: 240, upper: 380 }
+                        - { period: '2026-08', value: 295, lower: 210, upper: 380 }
+                        - { period: '2026-09', value: 330, lower: 230, upper: 430 }
                     - seriesId: merak
                       label: Merak
                       type: motif
                       status: insufficient_data
-                      monthsAvailable: 1
-                      minMonthsRequired: 6
-                      actual: [{ month: '2026-06', quantity: 7 }]
+                      pointsAvailable: 1
+                      minPointsRequired: 6
+                      actual: [{ period: '2026-06', quantity: 7 }]
                       forecast: []
         '400':
-          description: e.g. horizon greater than 3
+          description: e.g. horizon greater than 3 months / 4 weeks
           content:
             application/json:
               schema:
@@ -653,8 +655,11 @@ paths:
   /forecast/refresh:
     post:
       tags: [Forecast]
-      summary: Recompute forecasts in the background
-      description: Also triggered automatically after import and (debounced 10 s) after create/update/delete.
+      summary: Refit the model and recompute forecasts in the background
+      description: |
+        Also triggered automatically after import and (debounced 10 s) after create/update/delete,
+        so the model retrains on every data change. One refresh computes both granularities
+        (month, then week) from real orders only.
       operationId: refreshForecast
       responses:
         '202':
@@ -729,6 +734,8 @@ paths:
                   id: 5c1d2e3f-0000-4000-8000-000000000001
                   period: { from: '2026-06-01', to: '2026-06-30', label: Juni 2026 }
                   text: 'Juni 2026: Ondel paling banyak dipesan (360 potong), sebagian besar dari Jakarta. Bulan depan diperkirakan sekitar 240–380 potong.'
+                  recommendations:
+                    - 'Sebagian besar pesanan dari Jakarta (57,7%). Prioritaskan promosi dan pengiriman ke Jakarta.'
                   source: gemini
                   fallbackReason: null
                   facts:
@@ -746,7 +753,7 @@ paths:
                     monthlyTrend:
                       - { month: '2026-06', quantity: 520 }
                     forecasts:
-                      - { seriesId: total, label: Total, lastActualQuantity: 520, nextMonth: '2026-07', value: 310, lower: 240, upper: 380 }
+                      - { seriesId: total, label: Total, granularity: month, lastActualQuantity: 520, nextPeriod: '2026-07', value: 310, lower: 240, upper: 380 }
                   createdAt: '2026-11-30T09:25:00Z'
         '400':
           $ref: '#/components/responses/ValidationError'
@@ -1303,21 +1310,33 @@ components:
             dummy: { type: integer, minimum: 0 }
         generatedAt: { type: string, format: date-time }
 
+    Period:
+      type: string
+      description: '`YYYY-MM` for `month`; ISO week `YYYY-Www` (Monday–Sunday) for `week`, e.g. `2026-W24` = 8–14 June 2026.'
+      pattern: '^\d{4}-(0[1-9]|1[0-2])$|^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$'
+
+    PeriodPoint:
+      type: object
+      required: [period, quantity]
+      properties:
+        period:
+          $ref: '#/components/schemas/Period'
+        quantity: { type: integer, minimum: 0 }
+
     ForecastPoint:
       type: object
-      required: [month, value, lower, upper]
+      required: [period, value, lower, upper]
       description: Integers >= 0 with lower <= value <= upper.
       properties:
-        month:
-          type: string
-          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        period:
+          $ref: '#/components/schemas/Period'
         value: { type: integer, minimum: 0 }
         lower: { type: integer, minimum: 0 }
         upper: { type: integer, minimum: 0 }
 
     ForecastSeries:
       type: object
-      required: [seriesId, label, type, status, monthsAvailable, minMonthsRequired, actual, forecast]
+      required: [seriesId, label, type, status, pointsAvailable, minPointsRequired, actual, forecast]
       properties:
         seriesId:
           type: string
@@ -1331,25 +1350,37 @@ components:
           enum: [ok, insufficient_data, unavailable]
           description: |
             ok → actual + forecast with range and "prediksi" label;
-            insufficient_data → "Data belum cukup (minimal 6 bulan)";
+            insufficient_data → "Data belum cukup (minimal 6 bulan)" / "(minimal 12 minggu)", from minPointsRequired;
             unavailable → "Layanan prediksi sedang tidak tersedia", show actual only.
-        monthsAvailable: { type: integer, minimum: 0 }
-        minMonthsRequired: { type: integer, const: 6 }
+        pointsAvailable:
+          type: integer
+          minimum: 0
+          description: Periods of real history from the first period with orders.
+        minPointsRequired:
+          type: integer
+          enum: [6, 12]
+          description: 6 months or 12 weeks.
         actual:
           type: array
           items:
-            $ref: '#/components/schemas/MonthPoint'
+            $ref: '#/components/schemas/PeriodPoint'
         forecast:
           type: array
-          maxItems: 3
+          maxItems: 4
           items:
             $ref: '#/components/schemas/ForecastPoint'
 
     ForecastResult:
       type: object
-      required: [generatedAt, stale, model, lastActualMonth, series]
+      required: [granularity, generatedAt, stale, model, lastActualPeriod, series]
       properties:
-        generatedAt: { type: string, format: date-time }
+        granularity:
+          type: string
+          enum: [month, week]
+        generatedAt:
+          type: string
+          format: date-time
+          description: When the model was last refitted and this forecast computed.
         stale:
           type: boolean
           description: Orders changed after generatedAt; a refresh is running or failed.
@@ -1357,12 +1388,11 @@ components:
           type: object
           required: [name, version, intervalMethod]
           properties:
-            name: { type: string, examples: [GRU, LSTM, naive_baseline] }
+            name: { type: string, examples: [naive_baseline, seasonal_naive, ridge_time_features] }
             version: { type: string }
             intervalMethod: { type: string }
-        lastActualMonth:
-          type: string
-          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        lastActualPeriod:
+          $ref: '#/components/schemas/Period'
         series:
           type: array
           items:
@@ -1381,7 +1411,7 @@ components:
 
     Summary:
       type: object
-      required: [period, text, source, fallbackReason, facts, createdAt]
+      required: [period, text, recommendations, source, fallbackReason, facts, createdAt]
       properties:
         id:
           type: [string, 'null']
@@ -1395,6 +1425,15 @@ components:
             to: { type: string, format: date }
             label: { type: string, examples: [Juni 2026] }
         text: { type: string }
+        recommendations:
+          type: array
+          maxItems: 3
+          description: |
+            0–3 short actions for the owner (api-notes §6 → Rekomendasi). Shown as a list under the text.
+            When the AI service is down the back-end builds them with the same rules.
+          items:
+            type: string
+            maxLength: 200
         source:
           type: string
           enum: [gemini, template]

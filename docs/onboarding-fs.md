@@ -14,6 +14,7 @@ Sebelum mulai, selesaikan dulu [`CONTRIBUTING.md`](../CONTRIBUTING.md) bagian 1 
 | [`api/api-notes.md`](api/api-notes.md) | §9 Checklist sinkron FE | FE |
 | [`../db/migrations/001_init.sql`](../db/migrations/001_init.sql) | Tabel yang **sudah dibuat** di Neon | BE |
 | [`../db/migrations/002_admins.sql`](../db/migrations/002_admins.sql) | Tabel akun admin (kontrak 0.2.0) | BE |
+| [`../db/migrations/003_forecast_granularity.sql`](../db/migrations/003_forecast_granularity.sql) | Prediksi bulanan + mingguan, kolom rekomendasi (kontrak 0.2.0, mentoring 12 Des) | BE |
 | Issue #21 | Hal di kontrak yang belum diputuskan | FE, BE |
 
 ## 2. Pindahkan kode lama
@@ -91,7 +92,7 @@ Salin isi repo lama ke `frontend/` (atau `backend/`) **tanpa** `.git/`, `node_mo
 Khusus BE:
 
 - **Tabel sudah ada di Neon** (`db/migrations/001_init.sql`). Kode BE memakai tabel itu apa adanya. Matikan `sequelize.sync()`, `prisma migrate`/`db push`, atau auto-migrate lain. Role `app_rw` memang tidak bisa membuat atau mengubah tabel.
-- Perlu ubah skema? Buat file baru dengan nomor berikutnya (`db/migrations/003_<ringkas>.sql`) lewat PR. Fadhil yang menjalankannya di Neon.
+- Perlu ubah skema? Buat file baru dengan nomor berikutnya (`db/migrations/004_<ringkas>.sql`) lewat PR. Fadhil yang menjalankannya di Neon.
 - Daftarkan route `/orders/options` dan `/orders/import/template` **sebelum** `/orders/:id` di Express. Kalau terbalik, `/orders/options` tertangkap sebagai `:id`.
 
 Setelah PR di-merge, rapikan repo lama:
@@ -145,9 +146,13 @@ JWT_EXPIRES_IN=8h
 AI_SERVICE_URL=http://127.0.0.1:4011
 AI_SERVICE_KEY=isi-bebas-untuk-mock
 CORS_ORIGIN=http://localhost:5173
+FORECAST_DATA_SOURCE=all
+ALLOW_DUMMY_SEED=true
 ```
 
 `DATABASE_URL` untuk lokal mengarah ke **branch `dev`** database Neon (salinan terpisah). Data uji coba (impor, hapus) tidak mengganggu data demo dan data yang dibaca tim DS.
+
+Dua baris terakhir **hanya untuk lokal/dev**: mengizinkan `npm run seed-dummy` mengisi data dummy dan memakai dummy untuk menguji prediksi. Di host produksi keduanya tidak di-set (default `FORECAST_DATA_SOURCE=real`), karena database produksi hanya berisi data asli ([api-notes §7](api/api-notes.md#aturan-data-dummy-hasil-mentoring)).
 
 Akun admin ada di tabel `admins` (sejak kontrak 0.2.0), bukan di `.env`. Untuk login lokal, jalankan sekali di folder `backend/`: `npm run reset-password`. Skrip menampilkan password sementara; login dengan itu, lalu buat password sendiri di halaman "Buat password baru". Aturan lengkap: [api-notes §1](api/api-notes.md#akun-admin-dan-password-sejak-020).
 
