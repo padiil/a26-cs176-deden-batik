@@ -17,5 +17,5 @@ def health(
         model_loaded=True,
         model_name=forecaster.info.name,
         model_version=forecaster.info.version,
-        gemini_configured=bool(settings.gemini_api_key),
+        gemini_configured=settings.gemini_configured,
     )

@@ -13,6 +13,11 @@ class Settings(BaseSettings):
     gemini_model: str = ""
     gemini_timeout_seconds: float = 10.0
 
+    @property
+    def gemini_configured(self) -> bool:
+        """Gemini is used only when both the key and the model name are set."""
+        return bool(self.gemini_api_key and self.gemini_model)
+
 
 @lru_cache
 def get_settings() -> Settings:
