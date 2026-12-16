@@ -2,7 +2,9 @@
 
 Capstone project Asah 2026 (led by Dicoding, supported by GoTo), team **A26-CS176**.
 
-Admin web app for **Galeri Batik Tasik Deden** (Tasikmalaya) to record orders, see demand patterns (top motifs, customer regions, monthly trend), forecast monthly demand per motif 1–3 months ahead, and generate a plain-language insight summary.
+Admin web app for **Galeri Batik Tasik Deden** (Tasikmalaya) to record orders, see demand patterns (top motifs, customer regions, monthly trend), forecast demand per motif (1–3 months or 1–4 weeks ahead, refitted on every data change), and generate a plain-language insight summary with Gemini.
+
+**Problem.** Every order is written by hand in a book, so the admin cannot easily tell which motifs sell most, where buyers come from, or what next month may look like. **Users:** the shop admin; the owner reads the summaries.
 
 ## Start here
 
@@ -22,8 +24,8 @@ Open contract questions: issue #21.
 | Dwi Arbi Nugroho | AI Full-Stack Developer | Back-end, deploy |
 | Fadil Darmawan | Data Science Specialist | Data wrangling, analysis |
 | Insiroh Amaliana | Data Science Specialist | Analysis, metric definitions, time-series dataset |
-| Fadhil Gani (lead) | Next-Gen AI Engineer | AI service, summary (Gemini) |
-| Iqbal Mutaqin | Next-Gen AI Engineer | Forecasting model, UMKM PIC contact |
+| Fadhil Gani (lead) | Next-Gen AI Engineer | AI service, forecasting model, summary (Gemini) |
+| Iqbal Mutaqin | Next-Gen AI Engineer | UMKM PIC contact, trial with the UMKM |
 
 ## Architecture
 
@@ -57,30 +59,64 @@ Contract changes go through a pull request. See `api-notes.md` → "Cara menguba
 ```
 docs/
   api/            OpenAPI contracts + notes
+  demo/           demo script + labelled dummy import files
   templates/      CSV import template
   deploy.md       accounts, secrets, deploy steps (GitHub, Neon, Vercel, back-end host)
 db/               PostgreSQL schema + least-privilege roles (applied on Neon)
-ai-service/       FastAPI skeleton: contract-tested, stub forecaster + template summary
-data-science/     Notebook layout, data sources, read-only DB access
-frontend/         React + Vite + Tailwind + shadcn/ui + Recharts   (not here yet: issue #13, see docs/onboarding-fs.md)
-backend/          Express + Joi + PostgreSQL                       (not here yet: issue #20, see docs/onboarding-fs.md)
+ai-service/       FastAPI: forecasting model (refit per request) + Gemini summary, contract-tested
+  training/       model comparison notebook, dummy generator, evaluation (not deployed)
+data-science/     notebooks, processed datasets, data dictionary
+frontend/         React + Vite + Tailwind + shadcn/ui + Recharts   (issue #13)
+backend/          Express + Joi + PostgreSQL                       (issue #20)
 ```
 
 Each app folder has its own README with setup and run instructions, plus a `.env.example`.
+
+## Setup and run
+
+Requirements: Git, Node.js 22+, Python 3.12, a PostgreSQL database (Neon free tier or local).
+
+```bash
+git clone git@github.com:padiil/a26-cs176-deden-batik.git
+cd a26-cs176-deden-batik
+```
+
+| Part | Setup | Run | Details |
+|---|---|---|---|
+| Database | Run `db/migrations/*.sql` in order, then `db/roles_neon_console.sql` | — | [`db/README.md`](db/README.md) |
+| AI service | `cd ai-service && python -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt && cp .env.example .env` | `uvicorn app.main:app --reload` → http://127.0.0.1:8000/docs. Tests: `python -m pytest -q` | [`ai-service/README.md`](ai-service/README.md) |
+| Back-end | `cd backend && npm install && cp .env.example .env` (fill `DATABASE_URL`, `JWT_SECRET`, `AI_SERVICE_URL`, `AI_SERVICE_KEY`) | `npm run dev` | `backend/README.md` |
+| Front-end | `cd frontend && npm install && cp .env.example .env` (`VITE_API_BASE_URL`) | `npm run dev` | `frontend/README.md` |
+| Data science | `cd data-science && pip install -r requirements.txt && cp .env.example .env` | open `notebooks/` in Jupyter | [`data-science/README.md`](data-science/README.md) |
+
+Demo data for a **dev** database (never production): [`docs/demo/`](docs/demo/README.md).
+
+## ML model
+
+- Code and comparison: [`ai-service/README.md` → Model](ai-service/README.md#model), notebook `ai-service/training/compare_models.ipynb`.
+- Download: [a26-cs176-forecast-model-v1.0.0.zip (Google Drive)](https://drive.google.com/file/d/1VglUQeoryBht-QzsouHd5zzlIsjYSSNC/view?usp=sharing), shared with `capstone@student.devacademy.id`. The service refits the model on every call, so the zip holds an example fit, the model code and the notebook. Load it by importing `RidgeTimeModel` from `ai-service/app/forecasting.py`.
+
+## Live services
+
+| Service | URL |
+|---|---|
+| Web app | (issue #13) |
+| Back-end API | (issue #11) |
+| AI service (Swagger) | https://a26-cs176-ai.vercel.app/docs (endpoints need the server-side API key) |
 
 ## Status
 
 | Part | State |
 |---|---|
-| API contract | v0.1.0 draft, needs review by the whole team |
-| AI service | Skeleton live at https://a26-cs176-ai.vercel.app (25 contract tests pass). Forecast is a stub, summary is template-only |
-| Database | Created on Neon (Singapore, PG 18): schema + roles applied |
-| Deploy | GitHub + Neon + AI service (Vercel) done; back-end host and FE pending. See `docs/deploy.md` |
+| API contract | v0.2.1 (PR #32, #33) |
+| AI service | Live. Forecast: ridge regression with time features, compared with 3 baselines (metrics on dummy data; real data is one week). Summary: Gemini with number check and template fallback. Deployed by GitHub Actions |
+| Back-end | Login, CRUD, import, dashboard, forecast and summary in progress; moving into `backend/` (#20) |
+| Front-end | Moving into `frontend/` (#13) |
+| Database | Neon (Singapore, PG 18): schema + roles applied |
 | Task board | [GitHub Projects #6](https://github.com/users/padiil/projects/6) |
 
 ## Data and privacy
 
 - Raw order notes from the UMKM (photos with customer names, bank account, phone numbers, prices) are **never committed**. Only cleaned data without prices or customer names goes into `data-science/data/processed/`.
-- Dummy data is always labelled `dataSource: "dummy"` and shown as such in the app.
-- The exported inference model (`ai-service/models/forecaster.onnx` + `forecaster.json`) **is committed**, because Vercel deploys from git. Training checkpoints (`.keras`, `.h5`) are not; they go to Google Drive (shared with `capstone@student.devacademy.id`) and are linked from `ai-service/README.md`.
+- Dummy data is always labelled (`data_source = dummy`, `DUMMY-` note numbers) and used only for tests and the dev database. Production forecasts and final metrics use real orders only.
 - Never commit `.env`, API keys, or passwords.
