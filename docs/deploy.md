@@ -17,7 +17,7 @@ Vercel (FE) ──▶ Express (host: TBD) ──X-API-Key──▶ Vercel: FastA
 |---|---|
 | GitHub `padiil/a26-cs176-deden-batik` | Private, sudah di-push. Board [Projects #6](https://github.com/users/padiil/projects/6). Najwa dan Dwi Arbi diundang 11 Des (Write); 3 anggota lain belum. `main` diproteksi (PR + 1 approval) |
 | Neon `a26-cs176-deden-batik` (Singapore, PG 18, db `deden_batik`) | Skema `001_init.sql` sudah jalan; role `app_rw` dan `ds_readonly` sudah dibuat (bukan `neon_superuser`) |
-| Vercel: layanan AI | **Live** di https://a26-cs176-ai.vercel.app (stub). `AI_SERVICE_KEY` terpasang (Sensitive), Gemini belum |
+| Vercel: layanan AI | **Live** di https://a26-cs176-ai.vercel.app. `AI_SERVICE_KEY` dan `GEMINI_API_KEY` terpasang (Sensitive). Deploy lewat GitHub Actions (#22) |
 | Back-end | Host belum diputuskan (Render butuh kartu). Menunggu kode BE |
 | Vercel: front-end | Menunggu repo FE |
 
@@ -39,16 +39,26 @@ Vercel (FE) ──▶ Express (host: TBD) ──X-API-Key──▶ Vercel: FastA
 
 ### Batas Vercel Hobby + repo private
 
-Vercel paket Hobby tidak mendukung kolaborasi di repo private: deploy otomatis hanya jalan untuk commit yang **author-nya pemilik akun Vercel** ([Vercel docs](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)). Squash merge memakai author pembuat PR, jadi PR anggota lain tetap masuk `main` tapi tidak ter-deploy.
+Vercel paket Hobby tidak mendukung kolaborasi di repo private: deploy otomatis hanya jalan untuk commit yang **author-nya pemilik akun Vercel** ([Vercel docs](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)). Squash merge memakai author pembuat PR, jadi lewat Git integration PR anggota lain masuk `main` tapi tidak ter-deploy.
 
-Aturan sementara:
+Solusinya (#22): deploy lewat **GitHub Actions + Vercel CLI** dengan token pemilik project, jadi siapa pun author-nya ikut ter-deploy.
 
-| Project | Pemilik | Kalau ada PR orang lain yang perlu segera live |
+| Project | Workflow | Kapan deploy |
 |---|---|---|
-| Layanan AI (`ai-service/`) | Fadhil | Fadhil memicu deploy: `git commit --allow-empty -m "chore: trigger deploy" && git push` di `main` |
-| Front-end (`frontend/`) | Najwa | Ikut ter-deploy saat PR Najwa berikutnya di-merge (Vercel men-deploy isi `main` terbaru) |
+| Layanan AI (`ai-service/`) | [`.github/workflows/ai-service.yml`](../.github/workflows/ai-service.yml) | PR yang mengubah `ai-service/` → test, lalu **preview** (link dikomentari di PR). Merge ke `main` → test, lalu **production** |
+| Front-end (`frontend/`) | belum (menunggu kode FE) | Sementara ikut Git integration Vercel milik Najwa |
 
-Semua anggota wajib memakai `git config user.email` = email terverifikasi di GitHub; kalau tidak, commit pemilik sendiri pun bisa diblokir. Solusi permanen (deploy lewat GitHub Actions + Vercel CLI): issue #22.
+Deploy Git integration untuk layanan AI dimatikan (`git.deploymentEnabled: false` di `ai-service/vercel.json`) supaya tidak dobel. Deploy ulang manual: tab **Actions → ai-service → Run workflow** (production dari `main`).
+
+Secret repo (Settings → Secrets and variables → Actions), dipasang Fadhil:
+
+| Secret | Isi |
+|---|---|
+| `VERCEL_TOKEN` | token Vercel milik Fadhil, scope hanya project `a26-cs176-ai`, **kedaluwarsa 15 Jan 2027** (perpanjang sebelum itu) |
+| `VERCEL_ORG_ID` | id team Vercel Fadhil |
+| `VERCEL_AI_PROJECT_ID` | id project `a26-cs176-ai` |
+
+PR dari fork tidak mendapat secret, jadi job deploy dilewati (test tetap jalan).
 
 ## Ringkasan env
 
@@ -110,9 +120,9 @@ Sudah live: project Vercel `a26-cs176-ai`, URL **https://a26-cs176-ai.vercel.app
 4. Deploy. Cek: `curl https://a26-cs176-ai.vercel.app/health` → `{"status":"ok",...}`. Swagger: `/docs`.
 
 Catatan:
-- Push ke `main` yang mengubah `ai-service/` otomatis redeploy **hanya untuk commit Fadhil**. Commit anggota lain: lihat "Batas Vercel Hobby" di atas.
+- Deploy lewat GitHub Actions, bukan Git integration Vercel: lihat "Batas Vercel Hobby" di atas.
 - Function timeout 30 detik (`ai-service/vercel.json`). Cold start serverless beberapa detik, jauh lebih cepat dari instance yang tidur.
-- Batas bundle 500 MB: model diekspor ke ONNX dan dijalankan dengan `onnxruntime`. File model inferensi di-commit di `ai-service/models/` (Vercel deploy dari git); lihat `ai-service/README.md` → Model.
+- Batas bundle 500 MB: model diekspor ke ONNX dan dijalankan dengan `onnxruntime`. File model inferensi di-commit di `ai-service/models/` (deploy diambil dari isi repo); lihat `ai-service/README.md` → Model.
 - Function serverless tidak menyimpan state antar request. Layanan AI memang stateless, jadi aman.
 
 ### `AI_SERVICE_KEY` (rahasia bersama AI ↔ BE)
@@ -165,9 +175,9 @@ Pemilik project: Najwa (akun Vercel sendiri). Baca dulu "Batas Vercel Hobby" di 
 - [x] Neon: project, skema, role `app_rw` dan `ds_readonly`
 - [ ] Neon: reset password role → connection string ke host BE dan DS (#18)
 - [ ] Neon: branch `dev` + connection string `app_rw` dev ke Dwi Arbi dan Najwa (#18)
-- [ ] Deploy Vercel lewat GitHub Actions supaya PR semua anggota ter-deploy (#22)
+- [x] Deploy Vercel layanan AI lewat GitHub Actions supaya PR semua anggota ter-deploy (#22)
 - [x] Vercel AI: `AI_SERVICE_KEY` terisi, `/health` OK, auth menolak key salah
-- [ ] Vercel AI: `GEMINI_API_KEY`, `GEMINI_MODEL`
+- [x] Vercel AI: `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_THINKING`
 - [ ] Host BE dipilih, env terisi, `/api/v1/health` OK, `aiService: ok`
 - [ ] Vercel: `VITE_API_BASE_URL` terisi, login dari HP berhasil
 - [ ] `CORS_ORIGIN` = URL Vercel

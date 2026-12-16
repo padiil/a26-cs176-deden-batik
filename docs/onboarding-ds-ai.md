@@ -121,7 +121,7 @@ python -m pytest -q                        # semua test kontrak harus lulus
 1. **Training** di `ai-service/training/` (notebook + `requirements-train.txt` berisi `tensorflow`, `tf2onnx`, dll). Colab dengan GPU boleh. Folder ini tidak ikut ter-deploy.
 2. **Data**: `data-science/data/processed/monthly_series.csv` dari Insiroh (#17). Sebelum file itu ada, mulai dari baseline naif dan pipeline dengan data dummy kecil yang formatnya sama (api-notes §7).
 3. **Ekspor** model terpilih ke ONNX:
-   - `ai-service/models/forecaster.onnx`: model inferensi, **di-commit** (Vercel men-deploy dari git, jadi file model harus ada di repo).
+   - `ai-service/models/forecaster.onnx`: model inferensi, **di-commit** (deploy diambil dari isi repo, jadi file model harus ada di repo).
    - `ai-service/models/forecaster.json`: konstanta normalisasi, kuantil residual untuk rentang, nama dan versi model. **Di-commit.**
    - Checkpoint training (`.keras`, `.h5`) **tidak** di-commit (sudah di-ignore). Simpan di Google Drive.
 4. **Runtime**: di `ai-service/requirements.txt` cukup tambah `numpy` dan `onnxruntime`. **Jangan** masukkan `tensorflow`; bundle Vercel dibatasi 500 MB.
@@ -129,7 +129,7 @@ python -m pytest -q                        # semua test kontrak harus lulus
    - file model tidak ada dan `MODEL_PATH` kosong → tetap pakai stub, supaya test dan dev orang lain tetap jalan;
    - `MODEL_PATH` diisi tapi gagal dimuat → `/health` membalas `status: degraded`, `model_loaded: false`, dan `/forecast` membalas 503 `MODEL_NOT_LOADED` (keduanya sudah ada di kontrak).
 6. **Hasil evaluasi**: isi tabel MAE/RMSE di `ai-service/README.md`.
-7. **Deploy**: project Vercel layanan AI milik Fadhil. Setelah PR-mu di-merge, Fadhil memicu deploy ([CONTRIBUTING](../CONTRIBUTING.md) bagian 6).
+7. **Deploy**: otomatis lewat GitHub Actions. PR-mu dapat preview, dan setelah di-merge langsung ke production ([CONTRIBUTING](../CONTRIBUTING.md) bagian 6).
 
 ### d. Urutan pengerjaan
 

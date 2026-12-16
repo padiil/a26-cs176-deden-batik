@@ -44,3 +44,6 @@ Thumbs.db
 
 # Browser automation snapshots (may contain secrets)
 .playwright-mcp/
+
+# Vercel CLI
+.vercel/
