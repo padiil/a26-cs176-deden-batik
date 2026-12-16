@@ -72,6 +72,7 @@ tests/
 training/          not deployed (.vercelignore)
   make_dummy.py    DUMMY series for pipeline tests (pattern from the real notes)
   evaluate.py      rolling-origin comparison, MAE/RMSE/coverage
+  export_snapshot.py  example fit for the Drive upload (#30)
   compare_models.ipynb, forecast_example.png, requirements-train.txt
 ```
 
@@ -167,7 +168,7 @@ With a short history (fit on the last 12 months / 26 weeks only, closer to a sho
   - Forecasts are recursive for horizons > 1 and capped at twice the largest value seen.
 - **Interval method** (`residual_q10_q90_dof_sqrt_h`): 10th–90th percentile of the fitted residuals, inflated by √(rows / degrees of freedom) because in-sample errors are optimistic, widened by √h for step h, back-transformed with `expm1`. Coverage on the tests above: 75–95%.
 - **Fallback:** if the fit fails for one series, that series uses the naive baseline and the others keep the ridge model (logged).
-- **Model snapshot for submission:** see #30 (the model is refitted per request, so the snapshot is an example fit).
+- **Model download** (#30): [Google Drive: a26-cs176-forecast-model-v1.0.0.zip](https://drive.google.com/file/d/1VglUQeoryBht-QzsouHd5zzlIsjYSSNC/view?usp=sharing) (shared with `capstone@student.devacademy.id`). The service refits the model per request, so there is no single weights file; the zip holds an example fit on the dummy series (`ridge_time_features_example_fit.json`: features, scaling, coefficients, residual band, next forecasts per series), the model code, the calendar and the notebook. Rebuild with `python training/export_snapshot.py`. To load: import `RidgeTimeModel` from `app/forecasting.py` and call `fit_predict(periods, values, horizon)`.
 - **Data sources and limitations:**
   - Dummy series: `training/data/dummy_*_series.csv`, made by `training/make_dummy.py`. Motif mix and quantity-per-line come from the 40 real order lines (aggregates only); history length, trend and seasonal lifts are invented. Labelled `data_source = dummy`.
   - All metrics above are pipeline tests on dummy data. Accuracy on the shop's data can only be measured once it has ≥ 6 months / 12 weeks of real orders: `python training/evaluate.py <real monthly_series.csv>`.

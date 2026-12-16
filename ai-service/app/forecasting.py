@@ -191,6 +191,7 @@ class RidgeTimeModel:
         self.use_lags = use_lags
         lag_tag = "lags" if use_lags else "nolags"
         self.name = f"ridge-time-{lag_tag}-a{alpha:g}"
+        self.last_fit: dict[str, object] = {}
 
     def _row(self, period: str, t: int, n: int, z_hist: Sequence[float], names: Sequence[str]) -> list[float]:
         angle = 2 * math.pi * year_position(period) / YEAR_LENGTH[self.granularity]
@@ -223,6 +224,22 @@ class RidgeTimeModel:
         residuals = (y - fitted) * math.sqrt(len(y) / dof)
         if not np.all(np.isfinite(coef)):
             raise ValueError("non-finite coefficients")
+        feature_names = ["trend", "year_sin", "year_cos", *[f"season:{n}" for n in names]]
+        if self.use_lags:
+            feature_names += ["lag_1", f"moving_average_{MA_WINDOW[self.granularity]}"]
+        self.last_fit = {
+            "model": self.name,
+            "target": "log1p(quantity)",
+            "alpha": self.alpha,
+            "rows": len(y),
+            "features": [f for f, used in zip(feature_names, keep) if used],
+            "dropped_constant_features": [f for f, used in zip(feature_names, keep) if not used],
+            "feature_mean": mean[keep].tolist(),
+            "feature_std": std[keep].tolist(),
+            "coefficients": coef.tolist(),
+            "intercept": float(y_mean),
+            "residual_q10_q90": np.quantile(residuals, INTERVAL_QUANTILES).tolist(),
+        }
 
         z_cap = max(z) + math.log(2)
         z_ext = list(z)
