@@ -28,6 +28,14 @@ RESPONSE_SCHEMA: dict[str, Any] = {
 }
 
 
+def thinking_config(value: str) -> dict[str, Any]:
+    """'0' / '-1' / '512' -> thinkingBudget; 'low' / 'minimal' / 'high' -> thinkingLevel."""
+    try:
+        return {"thinkingBudget": int(value)}
+    except ValueError:
+        return {"thinkingLevel": value.lower()}
+
+
 def get_transport() -> httpx.BaseTransport | None:
     """FastAPI dependency; tests override it with httpx.MockTransport. None = real network."""
     return None
@@ -47,6 +55,7 @@ def generate_json(
     system_instruction: str,
     contents: list[dict[str, Any]],
     timeout_seconds: float,
+    thinking: str = "",
     transport: httpx.BaseTransport | None = None,
 ) -> dict[str, Any]:
     """Call generateContent and return the parsed JSON object the model produced."""
@@ -57,9 +66,12 @@ def generate_json(
             "responseMimeType": "application/json",
             "responseSchema": RESPONSE_SCHEMA,
             "temperature": 0.3,
-            "maxOutputTokens": 1024,
+            # Thinking tokens count toward this limit; the JSON answer itself is ~300 tokens.
+            "maxOutputTokens": 4096,
         },
     }
+    if thinking := thinking.strip():
+        body["generationConfig"]["thinkingConfig"] = thinking_config(thinking)
     # Read timeout is the contract's Gemini timeout; connecting gets a short budget of its own.
     timeout = httpx.Timeout(timeout_seconds, connect=min(3.0, timeout_seconds))
     try:

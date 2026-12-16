@@ -50,6 +50,7 @@ python -m pytest -q        # from ai-service/, venv active
 | `GEMINI_API_KEY` | no | Without it (or without `GEMINI_MODEL`), summaries use the template. |
 | `GEMINI_MODEL` | no | Gemini model name, e.g. a current Flash model from Google AI Studio; never hardcode it. |
 | `GEMINI_TIMEOUT_SECONDS` | no | Default 10. |
+| `GEMINI_THINKING` | no | Number = `thinkingBudget` (`0` = off), word = `thinkingLevel` (`low`, `minimal`), empty = model default. Models accept different ones; a rejected value shows up as `GEMINI_ERROR` (HTTP 400) in the logs. |
 
 ## Layout
 
@@ -92,6 +93,19 @@ Rules: api-notes §6. How it works:
 5. Any failure → template, HTTP 200: timeout → `GEMINI_TIMEOUT`, 429 → `GEMINI_QUOTA_EXCEEDED`, other HTTP/network/blocked → `GEMINI_ERROR`, check failed or not JSON → `GEMINI_OUTPUT_REJECTED`. The reason is logged.
 
 Tests (`tests/test_summary_gemini.py`) replace the Gemini API with `httpx.MockTransport`; they never call the network.
+
+Real-API check, 16 Dec 2026, free tier, the OpenAPI example request:
+
+| `GEMINI_MODEL` | `GEMINI_THINKING` | Result |
+|---|---|---|
+| `gemini-3.1-flash-lite` | `0` | **8/8 Gemini**, 1.1–9.9 s. Used in production |
+| `gemini-3.1-flash-lite` | empty / `low` | slower; some timeouts |
+| `gemini-3.8-flash` | empty / `0` | ≥ 10 s → `GEMINI_TIMEOUT` |
+| `gemini-3.5-flash` | any | 503 (high demand) at test time |
+| `gemini-3.5-flash-lite` | `0` | 400: needs `low` instead of a budget |
+| `gemini-2.5-flash` | any | 404: not available to new API keys |
+
+Before the prompt said that the few-shot example is another shop, the model sometimes copied its range (`290–430`); the number check caught it every time (`GEMINI_OUTPUT_REJECTED`).
 
 ## Model
 

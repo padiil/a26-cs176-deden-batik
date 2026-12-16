@@ -237,6 +237,8 @@ angka baru: tanpa selisih, rata-rata, total baru, atau pembulatan.
 urutan sama persis, satu kalimat per item, paling panjang 180 karakter. Pertahankan semua nama, \
 angka, dan tanggal di dalamnya. Jangan menambah aksi baru.
 8. Jawab hanya dengan JSON: {"summary": "...", "recommendations": ["..."]}.
+9. Percakapan CONTOH pertama hanya menunjukkan gaya bahasa. Toko, motif, dan angkanya bukan data \
+toko ini. Jangan pernah memakai angka atau nama dari CONTOH.
 """
 
 _FEW_SHOT_FACTS: dict[str, Any] = {
@@ -312,9 +314,9 @@ def prompt_facts(req: SummaryRequest, directions: list[SeriesDirection]) -> dict
     }
 
 
-def _user_turn(facts: dict[str, Any], drafts: list[str]) -> dict[str, Any]:
+def _user_turn(facts: dict[str, Any], drafts: list[str], heading: str) -> dict[str, Any]:
     text = (
-        "FAKTA:\n" + json.dumps(facts, ensure_ascii=False, indent=1)
+        heading + "\n\nFAKTA:\n" + json.dumps(facts, ensure_ascii=False, indent=1)
         + "\n\nDRAF_REKOMENDASI:\n" + json.dumps(drafts, ensure_ascii=False, indent=1)
     )
     return {"role": "user", "parts": [{"text": text}]}
@@ -322,9 +324,9 @@ def _user_turn(facts: dict[str, Any], drafts: list[str]) -> dict[str, Any]:
 
 def build_contents(req: SummaryRequest, directions: list[SeriesDirection], drafts: list[str]) -> list[dict[str, Any]]:
     return [
-        _user_turn(_FEW_SHOT_FACTS, _FEW_SHOT_DRAFTS),
+        _user_turn(_FEW_SHOT_FACTS, _FEW_SHOT_DRAFTS, "CONTOH (toko lain, hanya untuk gaya bahasa)."),
         {"role": "model", "parts": [{"text": json.dumps(_FEW_SHOT_ANSWER, ensure_ascii=False)}]},
-        _user_turn(prompt_facts(req, directions), drafts),
+        _user_turn(prompt_facts(req, directions), drafts, "DATA TOKO INI. Pakai hanya angka dan nama di bawah."),
     ]
 
 
@@ -400,6 +402,7 @@ def summarize(
             system_instruction=SYSTEM_INSTRUCTION,
             contents=build_contents(req, directions, drafts),
             timeout_seconds=settings.gemini_timeout_seconds,
+            thinking=settings.gemini_thinking,
             transport=transport,
         )
         allowed = allowed_numbers(req, [text, *drafts], season_ahead(req))

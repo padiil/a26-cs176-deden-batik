@@ -193,3 +193,24 @@ def test_weekly_label_numbers_are_allowed(use_gemini, spec, auth):
 )
 def test_canonical_number(token, expected):
     assert canonical_number(token) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [("", None), ("0", {"thinkingBudget": 0}), ("-1", {"thinkingBudget": -1}), ("low", {"thinkingLevel": "low"})],
+)
+def test_thinking_setting_is_sent(monkeypatch, use_gemini, spec, auth, value, expected):
+    seen = use_gemini(lambda _: gemini_reply(GOOD_ANSWER))
+    monkeypatch.setenv("GEMINI_THINKING", value)
+    get_settings.cache_clear()
+    post_summary(spec, auth)
+    config = json.loads(seen[0].content)["generationConfig"]
+    assert config.get("thinkingConfig") == expected
+
+
+def test_prompt_marks_few_shot_as_another_shop(use_gemini, spec, auth):
+    seen = use_gemini(lambda _: gemini_reply(GOOD_ANSWER))
+    post_summary(spec, auth)
+    contents = json.loads(seen[0].content)["contents"]
+    assert contents[0]["parts"][0]["text"].startswith("CONTOH")
+    assert contents[-1]["parts"][0]["text"].startswith("DATA TOKO INI")
