@@ -51,12 +51,15 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_AI_PROJECT_ID }}
       VERCEL_ENV: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
-      PROD_FLAG: ${{ github.event_name == 'pull_request' && '' || '--prod' }}
+      # Note: `cond && '' || x` always yields x because '' is falsy, so test the non-empty case.
+      PROD_FLAG: ${{ github.event_name != 'pull_request' && '--prod' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # The Vercel Python builder installs dependencies with uv.
+      - uses: astral-sh/setup-uv@v6
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
