@@ -1,4 +1,5 @@
 import { panggilAiService } from '../config/aiClient.js';
+import { jalankanDiBackground } from '../config/background.js';
 import { KontrakError } from '../middlewares/errorHandler.js';
 import {
     ambilDatasetVersion,
@@ -13,6 +14,8 @@ import {
 } from '../repositories/forecastRepository.js';
 
 const MIN_POINTS_REQUIRED = 6;
+// Kontrak AI v0.2: minimal riwayat 6 bulan atau 12 minggu.
+const minPointsUntuk = (granularity) => (granularity === 'week' ? 12 : MIN_POINTS_REQUIRED);
 const DEBOUNCE_MS = 10000;
 const AI_FORECAST_TIMEOUT_MS = 30000;
 
@@ -24,6 +27,7 @@ const resolveForecastDataSource = (rawValue) => {
 export const FORECAST_DATA_SOURCE = resolveForecastDataSource(process.env.FORECAST_DATA_SOURCE);
 
 let debounceTimer = null;
+let debounceSelesai = null;
 
 /**
  * Fungsi slug standar untuk seriesId (sama dengan konvensi AI service).
@@ -186,11 +190,12 @@ const jalankanProsesForecastDiBackground = async (runId, granularity, horizon) =
         }
 
         const aiPayload = {
+            granularity,
             horizon,
             series: seriesList.map((s) => ({
                 series_id: s.seriesId,
                 history: s.history.map((pt) => ({
-                    month: pt.period,
+                    period: pt.period,
                     quantity: pt.quantity,
                 })),
             })),
@@ -205,10 +210,10 @@ const jalankanProsesForecastDiBackground = async (runId, granularity, horizon) =
                 seriesId: s.seriesId,
                 label: s.label,
                 type: s.type,
-                status: resItem?.status ?? (s.history.length >= MIN_POINTS_REQUIRED ? 'ok' : 'insufficient_data'),
-                pointsAvailable: resItem?.months_available ?? s.history.length,
+                status: resItem?.status ?? (s.history.length >= minPointsUntuk(granularity) ? 'ok' : 'insufficient_data'),
+                pointsAvailable: resItem?.points_available ?? s.history.length,
                 forecast: (resItem?.forecast ?? []).map((pt) => ({
-                    period: pt.month,
+                    period: pt.period,
                     value: pt.value,
                     lower: pt.lower,
                     upper: pt.upper,
@@ -256,7 +261,7 @@ export const mulaiRefreshForecast = async (granularity = 'month', nextGranularit
         throw err;
     }
 
-    setImmediate(async () => {
+    jalankanDiBackground((async () => {
         const sukses = await jalankanProsesForecastDiBackground(runId, granularity, horizon);
         if (sukses && nextGranularities.length > 0) {
             const [berikutnya, ...sisa] = nextGranularities;
@@ -264,7 +269,7 @@ export const mulaiRefreshForecast = async (granularity = 'month', nextGranularit
                 console.error(`Gagal memicu forecast lanjutan (${berikutnya}):`, err.message);
             });
         }
-    });
+    })());
 
     return { status: 'queued' };
 };
@@ -278,9 +283,9 @@ export const mulaiRefreshDuaRun = () => mulaiRefreshForecast('month', ['week']);
  * Dipanggil setelah impor pesanan berhasil.
  */
 export const picuRefreshForecastSetelahImpor = () => {
-    mulaiRefreshDuaRun().catch((err) => {
+    jalankanDiBackground(mulaiRefreshDuaRun().catch((err) => {
         console.error('Gagal memicu forecast pasca-impor:', err.message);
-    });
+    }));
 };
 
 /**
@@ -289,16 +294,26 @@ export const picuRefreshForecastSetelahImpor = () => {
 export const jadwalkanRefreshForecastDebounce = () => {
     if (debounceTimer) {
         clearTimeout(debounceTimer);
+        debounceSelesai?.();
     }
-    debounceTimer = setTimeout(() => {
-        debounceTimer = null;
-        mulaiRefreshDuaRun().catch((err) => {
-            console.error('Gagal memicu forecast debounce:', err.message);
-        });
-    }, DEBOUNCE_MS);
-    if (typeof debounceTimer.unref === 'function') {
-        debounceTimer.unref();
-    }
+    // Promise ini selesai saat timer dibatalkan atau refresh selesai, supaya waitUntil() di Vercel
+    // menjaga function tetap hidup selama jeda debounce.
+    const selesai = new Promise((resolve) => {
+        debounceSelesai = resolve;
+        debounceTimer = setTimeout(() => {
+            debounceTimer = null;
+            debounceSelesai = null;
+            mulaiRefreshDuaRun()
+                .catch((err) => {
+                    console.error('Gagal memicu forecast debounce:', err.message);
+                })
+                .finally(resolve);
+        }, DEBOUNCE_MS);
+        if (typeof debounceTimer.unref === 'function') {
+            debounceTimer.unref();
+        }
+    });
+    jalankanDiBackground(selesai);
 };
 
 /**
@@ -348,7 +363,7 @@ export const ambilForecastTersimpan = async ({
             type: s.type,
             status: s.status,
             monthsAvailable: s.pointsAvailable,
-            minMonthsRequired: MIN_POINTS_REQUIRED,
+            minMonthsRequired: minPointsUntuk(granularity),
             actual: slicedActual,
             forecast: s.forecast.slice(0, horizon).map((pt) => ({
                 month: pt.period,

@@ -259,8 +259,9 @@ export const buatSummaryPeriode = async ({ from, to, dataSource = 'all' }) => {
             forecasts: factsCamel.forecasts.map((f) => ({
                 series_id: f.seriesId,
                 label: f.label,
+                granularity: 'month',
                 last_actual_quantity: f.lastActualQuantity,
-                next_month: f.nextMonth,
+                next_period: f.nextMonth,
                 value: f.value,
                 lower: f.lower,
                 upper: f.upper,
