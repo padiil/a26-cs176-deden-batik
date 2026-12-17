@@ -1,0 +1,8 @@
+tanggal,motif,warna,jumlah,asal_pelanggan,no_nota,keterangan
+2026-06-01,Ondel,Biru,20,Tasikmalaya,DUMMY-UJI-01,baris 2: valid
+31-02-2026,Garis,Hijau,10,Bandung,DUMMY-UJI-02,baris 3: tanggal tidak ada (31 Februari) -> ditolak
+2026-06-02,Kawung,Krem,0,Garut,DUMMY-UJI-03,baris 4: jumlah 0 -> ditolak
+2026-06-02,,Ungu,15,Jakarta,DUMMY-UJI-04,baris 5: motif kosong -> ditolak
+02/06/2026,Truntum Kotak,Biru Toska,100 pt,Ciamis,DUMMY-UJI-05,"baris 6: valid (format DD/MM/YYYY, akhiran pt dibuang)"
+2026-06-03,Merak,Biru,-5,Bogor,DUMMY-UJI-06,baris 7: jumlah negatif -> ditolak
+2026-06-03,Siku,Hitam Gold,12,,DUMMY-UJI-07,baris 8: asal pelanggan kosong -> ditolak
