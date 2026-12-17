@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = ""
     gemini_timeout_seconds: float = 10.0
+    model_path: str = ""
 
 
 @lru_cache

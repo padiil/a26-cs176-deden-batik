@@ -82,6 +82,5 @@ Each app folder has its own README with setup and run instructions, plus a `.env
 
 - Raw order notes from the UMKM (photos with customer names, bank account, phone numbers, prices) are **never committed**. Only cleaned data without prices or customer names goes into `data-science/data/processed/`.
 - Dummy data is always labelled `dataSource: "dummy"` and shown as such in the app.
-- The forecasting model is refitted on real orders at every refresh, so no weights file is deployed. A model snapshot for the submission goes to Google Drive (shared with `capstone@student.devacademy.id`) and is linked from `ai-service/README.md`.
-- The production database holds real orders only. Dummy data is used only to test the pipeline and in local/dev databases (api-notes §7).
+- The exported inference model (`ai-service/models/forecaster.onnx` + `forecaster.json`) **is committed**, because Vercel deploys from git. Training checkpoints (`.keras`, `.h5`) are not; they go to Google Drive (shared with `capstone@student.devacademy.id`) and are linked from `ai-service/README.md`.
 - Never commit `.env`, API keys, or passwords.

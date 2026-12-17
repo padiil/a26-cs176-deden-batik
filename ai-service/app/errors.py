@@ -38,11 +38,9 @@ def error_body(code: str, message: str, details: list[dict[str, str]] | None = N
 
 
 # Field-specific messages that the contract spells out.
-# Horizon above the per-granularity limit (3 months / 4 weeks) is raised by
-# ForecastRequest.check_request and reported on field "horizon" (see _validation_error).
 _FIELD_MESSAGES: dict[tuple[str, str], str] = {
-    ("horizon", "less_than_equal"): "Horizon prediksi maksimal 4 minggu atau 3 bulan.",
-    ("horizon", "greater_than_equal"): "Horizon prediksi minimal 1.",
+    ("horizon", "less_than_equal"): "Horizon prediksi maksimal 3 bulan.",
+    ("horizon", "greater_than_equal"): "Horizon prediksi minimal 1 bulan.",
 }
 
 

@@ -33,20 +33,7 @@ def history(start_year: int, start_month: int, quantities: list[int]) -> list[di
     out = []
     for i, q in enumerate(quantities):
         idx = start_year * 12 + start_month - 1 + i
-        out.append({"period": f"{idx // 12:04d}-{idx % 12 + 1:02d}", "quantity": q})
-    return out
-
-
-def weekly_history(start: str, quantities: list[int]) -> list[dict]:
-    """start = ISO week such as '2026-W24'; consecutive weeks from there."""
-    from datetime import date, timedelta
-
-    year, week = start.split("-W")
-    monday = date.fromisocalendar(int(year), int(week), 1)
-    out = []
-    for i, q in enumerate(quantities):
-        iso = (monday + timedelta(weeks=i)).isocalendar()
-        out.append({"period": f"{iso.year:04d}-W{iso.week:02d}", "quantity": q})
+        out.append({"month": f"{idx // 12:04d}-{idx % 12 + 1:02d}", "quantity": q})
     return out
 
 
@@ -93,8 +80,7 @@ def test_forecast_spec_example(client, spec, auth):
 
     by_id = {r["series_id"]: r for r in body["results"]}
     assert by_id["ondel"]["status"] == "ok"
-    assert body["granularity"] == "month"
-    assert [p["period"] for p in by_id["ondel"]["forecast"]] == ["2024-07", "2024-08", "2024-09"]
+    assert [p["month"] for p in by_id["ondel"]["forecast"]] == ["2024-07", "2024-08", "2024-09"]
     for p in by_id["ondel"]["forecast"]:
         assert 0 <= p["lower"] <= p["value"] <= p["upper"]
     assert by_id["merak"]["status"] == "insufficient_data"
@@ -102,98 +88,18 @@ def test_forecast_spec_example(client, spec, auth):
 
 
 def test_forecast_crosses_year_boundary(client, spec, auth):
-    req = {
-        "granularity": "month",
-        "horizon": 2,
-        "series": [{"series_id": "total", "history": history(2025, 7, [5, 6, 7, 8, 9, 10])}],
-    }
+    req = {"horizon": 2, "series": [{"series_id": "total", "history": history(2025, 7, [5, 6, 7, 8, 9, 10])}]}
     res = client.post("/forecast", json=req, headers=auth)
     assert res.status_code == 200
-    assert [p["period"] for p in res.json()["results"][0]["forecast"]] == ["2026-01", "2026-02"]
+    assert [p["month"] for p in res.json()["results"][0]["forecast"]] == ["2026-01", "2026-02"]
 
 
 def test_leading_zero_months_do_not_count_as_history(client, auth):
-    req = {
-        "granularity": "month",
-        "horizon": 1,
-        "series": [{"series_id": "merak", "history": history(2026, 1, [0, 0, 0, 3, 4, 5])}],
-    }
+    req = {"horizon": 1, "series": [{"series_id": "merak", "history": history(2026, 1, [0, 0, 0, 3, 4, 5])}]}
     res = client.post("/forecast", json=req, headers=auth)
     result = res.json()["results"][0]
     assert result["status"] == "insufficient_data"
-    assert result["points_available"] == 3
-    assert result["min_points_required"] == 6
-
-
-# ---------- /forecast weekly ----------
-
-
-def test_weekly_forecast_matches_contract_and_crosses_week_53(client, spec, auth):
-    # 2026 has an ISO week 53 (28 Dec 2026 - 3 Jan 2027); the next week is 2027-W01.
-    req = {
-        "granularity": "week",
-        "horizon": 4,
-        "series": [{"series_id": "total", "history": weekly_history("2026-W40", [5] * 12)}],
-    }
-    res = client.post("/forecast", json=req, headers=auth)
-    assert res.status_code == 200
-    body = res.json()
-    assert_matches_spec(spec, "/forecast", "post", 200, body)
-    result = body["results"][0]
-    assert body["granularity"] == "week"
-    assert result["status"] == "ok"
-    assert result["min_points_required"] == 12
-    assert [p["period"] for p in result["forecast"]] == ["2026-W52", "2026-W53", "2027-W01", "2027-W02"]
-
-
-def test_weekly_needs_twelve_weeks(client, spec, auth):
-    # Real data today: one week of notes (8-12 June 2026 = 2026-W24).
-    req = {"granularity": "week", "horizon": 1, "series": [{"series_id": "total", "history": weekly_history("2026-W24", [1196])}]}
-    res = client.post("/forecast", json=req, headers=auth)
-    result = res.json()["results"][0]
-    assert result["status"] == "insufficient_data"
-    assert result["points_available"] == 1
-    assert result["min_points_required"] == 12
-
-
-def test_weekly_horizon_above_four_is_rejected(client, spec, auth):
-    req = {"granularity": "week", "horizon": 5, "series": [{"series_id": "total", "history": weekly_history("2026-W24", [1])}]}
-    res = client.post("/forecast", json=req, headers=auth)
-    _assert_validation_error(spec, res, "/forecast", "horizon", "")
-
-
-def test_weekly_gap_is_rejected(client, spec, auth):
-    req = {
-        "granularity": "week",
-        "horizon": 1,
-        "series": [{"series_id": "total", "history": [{"period": "2026-W52", "quantity": 1}, {"period": "2027-W01", "quantity": 1}]}],
-    }
-    res = client.post("/forecast", json=req, headers=auth)
-    _assert_validation_error(spec, res, "/forecast", "series[0].history", "2026-W53 hilang")
-
-
-def test_week_53_must_exist(client, spec, auth):
-    req = {"granularity": "week", "horizon": 1, "series": [{"series_id": "total", "history": [{"period": "2027-W53", "quantity": 1}]}]}
-    res = client.post("/forecast", json=req, headers=auth)
-    _assert_validation_error(spec, res, "/forecast", "period", "2027-W53 tidak ada")
-
-
-def test_period_format_must_match_granularity(client, spec, auth):
-    req = example(spec, "/forecast")
-    req["granularity"] = "week"
-    req["horizon"] = 1
-    res = client.post("/forecast", json=req, headers=auth)
-    _assert_validation_error(spec, res, "/forecast", "series", "YYYY-Www")
-
-
-def test_mixed_periods_are_rejected(client, spec, auth):
-    req = {
-        "granularity": "month",
-        "horizon": 1,
-        "series": [{"series_id": "total", "history": [{"period": "2026-05", "quantity": 1}, {"period": "2026-W24", "quantity": 1}]}],
-    }
-    res = client.post("/forecast", json=req, headers=auth)
-    _assert_validation_error(spec, res, "/forecast", "series[0].history", "satu jenis")
+    assert result["months_available"] == 3
 
 
 def _assert_validation_error(spec, res, path, field_fragment, message_fragment):
@@ -212,18 +118,10 @@ def test_horizon_above_three_is_rejected(client, spec, auth):
     _assert_validation_error(spec, res, "/forecast", "horizon", "Horizon prediksi maksimal 3 bulan.")
 
 
-def test_missing_granularity_is_rejected(client, spec, auth):
-    req = example(spec, "/forecast")
-    del req["granularity"]
-    res = client.post("/forecast", json=req, headers=auth)
-    _assert_validation_error(spec, res, "/forecast", "granularity", "Wajib diisi.")
-
-
 def test_gap_in_months_is_rejected(client, spec, auth):
     req = {
         "horizon": 1,
-        "granularity": "month",
-        "series": [{"series_id": "ondel", "history": [{"period": "2024-01", "quantity": 1}, {"period": "2024-03", "quantity": 1}]}],
+        "series": [{"series_id": "ondel", "history": [{"month": "2024-01", "quantity": 1}, {"month": "2024-03", "quantity": 1}]}],
     }
     res = client.post("/forecast", json=req, headers=auth)
     _assert_validation_error(spec, res, "/forecast", "series[0].history", "2024-02 hilang")
@@ -236,11 +134,11 @@ def test_duplicate_series_id_is_rejected(client, spec, auth):
     _assert_validation_error(spec, res, "/forecast", "", "duplikat: ondel")
 
 
-def test_negative_quantity_and_bad_period_are_rejected(client, spec, auth):
-    req = {"granularity": "month", "horizon": 1, "series": [{"series_id": "ondel", "history": [{"period": "2024-13", "quantity": -1}]}]}
+def test_negative_quantity_and_bad_month_are_rejected(client, spec, auth):
+    req = {"horizon": 1, "series": [{"series_id": "ondel", "history": [{"month": "2024-13", "quantity": -1}]}]}
     res = client.post("/forecast", json=req, headers=auth)
     _assert_validation_error(spec, res, "/forecast", "history[0].quantity", "Minimal 0")
-    _assert_validation_error(spec, res, "/forecast", "history[0].period", "Format tidak valid")
+    _assert_validation_error(spec, res, "/forecast", "history[0].month", "Format tidak valid")
 
 
 def test_malformed_json_returns_envelope(client, spec, auth):
@@ -262,27 +160,6 @@ def test_summary_spec_example(client, spec, auth):
     assert "Ondel" in body["summary"]
     assert "Juli 2026" in body["summary"]
     assert "dummy" not in body["summary"]
-    # Rule-based recommendations: Ondel is "turun", Jakarta has 71% (>= 50%).
-    assert len(body["recommendations"]) == 2
-    assert body["recommendations"][0].startswith("Permintaan Ondel diperkirakan turun")
-    assert "Jakarta" in body["recommendations"][1]
-
-
-def test_summary_weekly_forecast_label(client, spec, auth):
-    req = example(spec, "/summary")
-    fact = req["facts"]["forecasts"][0]
-    fact.update(granularity="week", next_period="2026-W27", value=400, lower=300, upper=500)
-    body = client.post("/summary", json=req, headers=auth).json()
-    assert "minggu 29 Juni 2026" in body["summary"]
-    assert body["recommendations"][0].startswith("Siapkan stok Ondel")
-
-
-def test_recommendations_without_forecast_ask_for_regular_notes(client, spec, auth):
-    req = example(spec, "/summary")
-    req["facts"]["forecasts"] = []
-    req["facts"]["top_cities"][0]["share"] = 0.4
-    body = client.post("/summary", json=req, headers=auth).json()
-    assert body["recommendations"] == ["Catat setiap nota di aplikasi secara rutin supaya prediksi bisa dibuat."]
 
 
 @pytest.mark.parametrize(
@@ -309,8 +186,7 @@ def test_summary_numbers_come_from_facts(client, spec, auth):
     import re
 
     req = example(spec, "/summary")
-    body = client.post("/summary", json=req, headers=auth).json()
-    text = " ".join([body["summary"], *body["recommendations"]])
+    text = client.post("/summary", json=req, headers=auth).json()["summary"]
     allowed = {str(n) for n in re.findall(r"\d+", str(req))}
     allowed |= {"16", "8", "71", "0"}  # percent renderings of share 0.168 / 0.71 -> "16,8%", "71,0%"
     numbers = set(re.findall(r"\d+", text))
