@@ -2,7 +2,9 @@
 
 Pemilik: Fadil Darmawan (Fadil D.) dan Insiroh Amaliana.
 
-Isi folder ini: notebook data wrangling (gathering → assessing → cleaning), analisis pola permintaan, kamus data, dan dataset deret waktu bulanan untuk model prediksi.
+Isi folder ini: notebook data wrangling (gathering → assessing → cleaning), analisis pola permintaan, kamus data, kalender musiman, dan dataset deret waktu bulanan + mingguan untuk model prediksi.
+
+> **Hasil mentoring DS 12 Des:** 80% pekerjaan ML ada di data. Prediksi produksi hanya dari data asli; dummy hanya untuk uji pipeline, polanya mengikuti data asli, dan jumlahnya tidak melebihi data asli. Prioritas pertama: dapatkan nota bulan lain dan daftar bulan ramai dari UMKM. Aturan lengkap: [api-notes §7](../docs/api/api-notes.md).
 
 **Baru masuk?** Mulai dari [`../docs/onboarding-ds-ai.md`](../docs/onboarding-ds-ai.md): setup Python, notebook dan git (termasuk Colab), dan urutan kerja.
 
@@ -23,11 +25,12 @@ Satu notebook dipegang satu orang supaya tidak konflik di git.
 | Notebook | Isi | Pemilik | Baca data mentah? |
 |---|---|---|---|
 | `notebooks/01a_transkripsi_nota.ipynb` | Membaca hasil transkripsi nota (dari Sheet privat) | Fadil D. | Ya → clear output sebelum commit |
-| `notebooks/01b_dummy.ipynb` | Membuat data dummy 36 bulan berpola musiman | Insiroh | Tidak |
+| `notebooks/01b_dummy.ipynb` | Membuat data dummy untuk uji pipeline (pola dari data asli, jumlah ≤ data asli) | Insiroh | Tidak |
 | `notebooks/02_assessing.ipynb` | Kualitas, struktur, kecocokan dengan pertanyaan bisnis | Fadil D. | Ya → clear output |
 | `notebooks/03_cleaning.ipynb` | Nama motif dan kota baku, duplikat, nilai kosong | Fadil D. | Ya → clear output |
 | `notebooks/04a_analysis_*.ipynb`, `04b_analysis_*.ipynb` | Menjawab pertanyaan bisnis + rekomendasi. Satu file per orang | Keduanya | Tidak |
-| `notebooks/05_timeseries.ipynb` | Membuat `monthly_series.csv` untuk tim AI | Insiroh | Tidak |
+| `notebooks/05_timeseries.ipynb` | Membuat `monthly_series.csv` dan `weekly_series.csv` untuk tim AI | Insiroh | Tidak |
+| `data/processed/seasonal_events.csv` | Kalender musiman (Ramadan, Idul Fitri, tahun ajaran baru, Hari Batik Nasional, akhir tahun, bulan ramai dari UMKM) | Insiroh | — |
 | `data-dictionary.md` | Kamus data: arti tiap kolom, nilai yang boleh, sumber | Insiroh | — |
 
 ```
@@ -43,15 +46,16 @@ Project Plan menugaskan DS merumuskan pertanyaan bisnis, tapi daftarnya belum di
 
 1. Motif apa yang paling banyak dipesan (dalam potong), dan apakah urutannya berubah dari waktu ke waktu?
 2. Dari daerah mana pelanggan paling banyak memesan, dan motif apa yang diminati di tiap daerah?
-3. Bagaimana tren jumlah pesanan per bulan, dan adakah pola musiman (misalnya menjelang Lebaran atau akhir tahun)?
-4. Berapa perkiraan permintaan 1–3 bulan ke depan untuk motif teratas, dan seberapa yakin perkiraan itu?
+3. Bagaimana tren jumlah pesanan per bulan dan per minggu, dan musim apa yang paling ramai (Lebaran, tahun ajaran baru, Hari Batik Nasional, akhir tahun)?
+4. Berapa perkiraan permintaan 1–3 bulan atau 1–4 minggu ke depan untuk motif teratas, dan seberapa yakin perkiraan itu?
+5. Apa yang sebaiknya dilakukan pemilik toko (stok, produksi, promosi) berdasarkan jawaban 1–4? Jawaban ini jadi dasar aturan rekomendasi (api-notes §6).
 
 ## Sumber data
 
 | Sumber | Isi | Status |
 |---|---|---|
-| Real | Nota tulisan tangan dari admin UMKM, dikirim lewat WhatsApp, ditranskripsi manual | Baru Juni 2026 (5 nota, 40 baris). Bulan lain sudah diminta |
-| Dummy | Pesanan buatan 36 bulan dengan pola musiman | Belum dibuat (#17). Rentang tanggalnya dibahas di #21 |
+| Real | Nota tulisan tangan dari admin UMKM, dikirim lewat WhatsApp, ditranskripsi manual | Baru 8–12 Juni 2026 (5 nota, 40 baris, 1 minggu). Bulan lain dan bulan ramai sudah/harus diminta (#16) |
+| Dummy | Pesanan buatan untuk uji pipeline, pola dari data asli | Belum dibuat (#17). Tidak masuk database produksi |
 
 Data dummy tidak pernah ditampilkan seolah data asli UMKM (aturan playbook). Setiap baris di setiap output membawa kolom `data_source` (`real` atau `dummy`).
 
@@ -65,9 +69,9 @@ tanggal,motif,warna,jumlah,asal_pelanggan,no_nota,data_source
 ```
 
 - `tanggal` format `YYYY-MM-DD`; `jumlah` dalam potong (bilangan bulat > 0).
-- Nama file: `orders_real_<periode>.csv` dan `orders_dummy.csv`. Real dan dummy **selalu file terpisah**; saat diimpor, file dummy wajib diberi label `dummy`.
+- Nama file: `orders_real_<periode>.csv` dan `orders_dummy.csv`. Real dan dummy **selalu file terpisah**. Hanya file real yang diimpor ke database produksi; file dummy hanya untuk database dev (lewat skrip BE).
 - Nama motif dan kota memakai daftar baku dari `03_cleaning` (dicatat di kamus data).
-- `monthly_series.csv` punya format sendiri: [api-notes §7](../docs/api/api-notes.md) (kolom, pembagian latih/uji). Aturan series dan slug: [api-notes §5](../docs/api/api-notes.md).
+- `monthly_series.csv` dan `weekly_series.csv` punya format sendiri: [api-notes §7](../docs/api/api-notes.md) (kolom, fitur waktu, pembagian latih/uji). Aturan series dan slug: [api-notes §5](../docs/api/api-notes.md).
 
 ## Privasi
 
@@ -104,7 +108,7 @@ Di Colab, simpan connection string di panel **Secrets** (cara di [onboarding](..
 
 - **Kolom pesanan** mengikuti skema `Order` di [`../docs/api/backend.openapi.yaml`](../docs/api/backend.openapi.yaml) (di API namanya camelCase: `orderDate`, `customerCity`; di database snake_case: `order_date`, `customer_city`).
 - **Metrik dashboard** (arti "jumlah pesanan", "motif terbanyak", `share`): [api-notes §4](../docs/api/api-notes.md). Angka dashboard harus sama dengan notebook untuk periode yang sama.
-- **Dataset deret waktu** `monthly_series.csv`: api-notes §5 (series, slug) dan §7 (kolom, split).
+- **Dataset deret waktu** `monthly_series.csv`, `weekly_series.csv`: api-notes §5 (series, slug, kalender musiman) dan §7 (kolom, fitur waktu, aturan dummy, split).
 - **Keputusan yang belum final** (Tidak Diketahui, slug, rentang dummy, pembulatan `share`): #21.
 
 ## Pertanyaan untuk admin UMKM

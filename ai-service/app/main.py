@@ -9,7 +9,7 @@ logging.basicConfig(level=logging.INFO)
 
 app = FastAPI(
     title="Deden Batik AI Service",
-    version="0.1.0",
+    version="0.2.0",
     summary="Internal service for demand forecasting and insight summaries (team A26-CS176).",
     description=(
         "Called only by the Express back-end. Protected endpoints require `X-API-Key`. "

@@ -1,13 +1,17 @@
 openapi: 3.1.0
 info:
   title: Deden Batik Admin API
-  version: 0.1.0
+  version: 0.2.0
   summary: Public REST API (Express) consumed by the admin web app.
   description: |
     Contract between the front-end (React) and back-end (Express) for capstone team A26-CS176.
 
     - All endpoints except `POST /auth/login` and `GET /health` require `Authorization: Bearer <token>`.
+    - While `user.mustChangePassword` is true, every endpoint except `POST /auth/login`, `GET /auth/me`,
+      `PUT /auth/password` and `GET /health` answers 403 `PASSWORD_CHANGE_REQUIRED`.
     - Field names are camelCase. Order dates are `YYYY-MM-DD` (Asia/Jakarta). Timestamps are ISO 8601 UTC.
+    - The production database holds **real orders only**. Dummy data lives only in local/dev databases
+      and in the data-science pipeline (api-notes §7).
     - Every response uses the `{ success, data, meta? }` or `{ success: false, error }` envelope.
     - User-facing `message` strings are in Bahasa Indonesia and can be shown as-is.
     - Behavioural rules that OpenAPI cannot express (metric definitions, import row numbering,
@@ -18,7 +22,7 @@ servers:
   - url: http://localhost:3000/api/v1
     description: Local
   - url: http://127.0.0.1:4010
-    description: Prism mock (`npx @stoplight/prism-cli mock docs/api/backend.openapi.yaml`)
+    description: Prism mock (`npx @stoplight/prism-cli@5.14.2 mock docs/api/backend.openapi.yaml`)
 security:
   - bearerAuth: []
 tags:
@@ -67,6 +71,7 @@ paths:
                   user:
                     username: admin
                     displayName: Admin Deden Batik
+                    mustChangePassword: false
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
@@ -104,6 +109,86 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  /auth/password:
+    put:
+      tags: [Auth]
+      summary: Change the admin password
+      description: |
+        Also the only way out of `mustChangePassword` after `npm run reset-password`.
+        Returns a fresh token: tokens issued before the change are rejected from now on.
+        A wrong `currentPassword` is 400, not 401, so the FE does not log the admin out.
+        Wrong `currentPassword` counts toward the same rate limit as login.
+      operationId: changePassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+            example:
+              currentPassword: Sementara-7Hq2
+              newPassword: batik-deden-2026
+      responses:
+        '200':
+          description: Password changed; use the new token
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessEnvelope'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LoginResult'
+              example:
+                success: true
+                data:
+                  accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example2
+                  expiresAt: '2026-12-12T17:15:00Z'
+                  user:
+                    username: admin
+                    displayName: Admin Deden Batik
+                    mustChangePassword: false
+        '400':
+          description: Wrong current password or invalid new password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+              examples:
+                wrongCurrent:
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Password belum bisa diganti. Periksa kolom yang ditandai.
+                      details:
+                        - field: currentPassword
+                          message: Password lama salah.
+                tooShort:
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Password belum bisa diganti. Periksa kolom yang ditandai.
+                      details:
+                        - field: newPassword
+                          message: Password baru minimal 8 karakter.
+                sameAsCurrent:
+                  value:
+                    success: false
+                    error:
+                      code: VALIDATION_ERROR
+                      message: Password belum bisa diganti. Periksa kolom yang ditandai.
+                      details:
+                        - field: newPassword
+                          message: Password baru harus berbeda dari password lama.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /orders:
     get:
       tags: [Orders]
@@ -112,26 +197,31 @@ paths:
       parameters:
         - name: q
           in: query
-          description: Case-insensitive search in motif, color, customerCity, noteRef.
+          description: |
+            Case-insensitive partial search in motif, color, customerCity, noteRef.
+            When `q` is set and `sort` is not sent, results are ordered by relevance:
+            (1) motif equals `q`, (2) motif starts with `q`, (3) every other match;
+            newest `orderDate` first inside each group. A `sort` value overrides this.
           schema: { type: string, maxLength: 100 }
         - name: motif
           in: query
-          description: Exact match after normalisation.
+          description: Exact match after normalisation. FE picks the value from `GET /orders/options` → `motifs`.
           schema: { type: string }
         - name: customerCity
           in: query
-          description: Exact match after normalisation.
+          description: |
+            Exact match after normalisation. FE picks the value from `GET /orders/options` → `customerCities`
+            (combobox: typing "jaka" suggests "Jakarta"). For partial text use `q`.
           schema: { type: string }
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
         - $ref: '#/components/parameters/DataSourceFilter'
         - name: sort
           in: query
-          description: Prefix `-` for descending.
+          description: Prefix `-` for descending. Default `-orderDate`, except when `q` is set (see `q`).
           schema:
             type: string
             enum: [orderDate, -orderDate, quantity, -quantity, motif, -motif, createdAt, -createdAt]
-            default: -orderDate
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
       responses:
@@ -155,6 +245,8 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
     post:
       tags: [Orders]
       summary: Create an order line
@@ -179,6 +271,8 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /orders/{id}:
     parameters:
@@ -192,6 +286,8 @@ paths:
           $ref: '#/components/responses/OrderOk'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
         '404':
           $ref: '#/components/responses/OrderNotFound'
     put:
@@ -211,6 +307,8 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
         '404':
           $ref: '#/components/responses/OrderNotFound'
     delete:
@@ -235,6 +333,8 @@ paths:
                           id: { type: string, format: uuid }
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
         '404':
           $ref: '#/components/responses/OrderNotFound'
 
@@ -258,6 +358,8 @@ paths:
                         $ref: '#/components/schemas/OrderOptions'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /orders/import:
     post:
@@ -282,7 +384,13 @@ paths:
                   format: binary
                   description: .csv or .xlsx, max 2 MB, max 5000 data rows.
                 dataSource:
-                  $ref: '#/components/schemas/DataSource'
+                  type: string
+                  enum: [real, dummy]
+                  default: real
+                  description: |
+                    Applies to every row in the file. The FE form does **not** send or show it, so every
+                    import from the app is real data. `dummy` is only for seeding local/dev databases
+                    (api-notes §7); never on the production database.
             encoding:
               file:
                 contentType: text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
@@ -317,7 +425,7 @@ paths:
                       message: Asal pelanggan wajib diisi.
                   forecastRefresh: queued
         '400':
-          description: Empty file, missing required columns, or invalid form fields
+          description: Empty file or missing required columns
           content:
             application/json:
               schema:
@@ -340,6 +448,8 @@ paths:
                       message: File tidak berisi baris data.
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
         '413':
           description: File larger than 2 MB
           content:
@@ -380,6 +490,8 @@ paths:
                 2026-06-08,Ondel,Oren Gold,100,Jakarta,N-20260608-01
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /dashboard:
     get:
@@ -438,27 +550,35 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /forecast:
     get:
       tags: [Forecast]
-      summary: Latest stored forecast per series
+      summary: Latest stored forecast per series, monthly or weekly
       description: |
         Reads the last forecast stored in the database, so it still works while the AI service is asleep.
         Series = top 5 motifs + "Lainnya" + "Total". Use each series' `status` to decide what to render.
+        Forecasts are computed from **real orders only** and the model is refitted on every refresh.
       operationId: getForecast
       parameters:
+        - name: granularity
+          in: query
+          description: '`month` (periods `YYYY-MM`) or `week` (ISO weeks `YYYY-Www`, Monday–Sunday).'
+          schema: { type: string, enum: [month, week], default: month }
         - name: seriesId
           in: query
           description: e.g. `ondel`, `lainnya`, `total`. Omit for all series.
           schema: { type: string, pattern: '^[a-z0-9-]+$' }
         - name: horizon
           in: query
-          schema: { type: integer, minimum: 1, maximum: 3, default: 3 }
-        - name: historyMonths
+          description: 'Forecast periods to return: 1–3 for `month` (default 3), 1–4 for `week` (default 4).'
+          schema: { type: integer, minimum: 1, maximum: 4 }
+        - name: historyPoints
           in: query
-          description: Months of actual data returned for the chart.
-          schema: { type: integer, minimum: 1, maximum: 36, default: 12 }
+          description: 'Actual periods returned for the chart. Default 12 for `month`, 26 for `week`.'
+          schema: { type: integer, minimum: 1, maximum: 104 }
       responses:
         '200':
           description: Forecast
@@ -477,30 +597,31 @@ paths:
                 data:
                   generatedAt: '2026-11-30T09:20:00Z'
                   stale: false
-                  model: { name: GRU, version: '2026-12-05', intervalMethod: residual_quantile_80 }
-                  lastActualMonth: '2026-06'
+                  granularity: month
+                  model: { name: naive_baseline, version: '2026-12-12', intervalMethod: residual_quantile_80 }
+                  lastActualPeriod: '2026-06'
                   series:
                     - seriesId: ondel
                       label: Ondel
                       type: motif
                       status: ok
-                      monthsAvailable: 30
-                      minMonthsRequired: 6
-                      actual: [{ month: '2026-06', quantity: 360 }]
+                      pointsAvailable: 30
+                      minPointsRequired: 6
+                      actual: [{ period: '2026-06', quantity: 360 }]
                       forecast:
-                        - { month: '2026-07', value: 310, lower: 240, upper: 380 }
-                        - { month: '2026-08', value: 295, lower: 210, upper: 380 }
-                        - { month: '2026-09', value: 330, lower: 230, upper: 430 }
+                        - { period: '2026-07', value: 310, lower: 240, upper: 380 }
+                        - { period: '2026-08', value: 295, lower: 210, upper: 380 }
+                        - { period: '2026-09', value: 330, lower: 230, upper: 430 }
                     - seriesId: merak
                       label: Merak
                       type: motif
                       status: insufficient_data
-                      monthsAvailable: 1
-                      minMonthsRequired: 6
-                      actual: [{ month: '2026-06', quantity: 7 }]
+                      pointsAvailable: 1
+                      minPointsRequired: 6
+                      actual: [{ period: '2026-06', quantity: 7 }]
                       forecast: []
         '400':
-          description: e.g. horizon greater than 3
+          description: e.g. horizon greater than 3 months / 4 weeks
           content:
             application/json:
               schema:
@@ -515,6 +636,8 @@ paths:
                       message: Horizon prediksi maksimal 3 bulan.
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
         '404':
           description: Unknown seriesId
           content:
@@ -532,8 +655,11 @@ paths:
   /forecast/refresh:
     post:
       tags: [Forecast]
-      summary: Recompute forecasts in the background
-      description: Also triggered automatically after import and (debounced 10 s) after create/update/delete.
+      summary: Refit the model and recompute forecasts in the background
+      description: |
+        Also triggered automatically after import and (debounced 10 s) after create/update/delete,
+        so the model retrains on every data change. One refresh computes both granularities
+        (month, then week) from real orders only.
       operationId: refreshForecast
       responses:
         '202':
@@ -555,6 +681,8 @@ paths:
                             enum: [queued, already_running]
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /summary:
     post:
@@ -606,14 +734,33 @@ paths:
                   id: 5c1d2e3f-0000-4000-8000-000000000001
                   period: { from: '2026-06-01', to: '2026-06-30', label: Juni 2026 }
                   text: 'Juni 2026: Ondel paling banyak dipesan (360 potong), sebagian besar dari Jakarta. Bulan depan diperkirakan sekitar 240–380 potong.'
+                  recommendations:
+                    - 'Sebagian besar pesanan dari Jakarta (57,7%). Prioritaskan promosi dan pengiriman ke Jakarta.'
                   source: gemini
                   fallbackReason: null
-                  facts: {}
+                  facts:
+                    dataSource: real
+                    totalQuantity: 520
+                    totalOrderLines: 14
+                    topMotifs:
+                      - { motif: Ondel, quantity: 360, share: 0.692 }
+                      - { motif: Kawung, quantity: 100, share: 0.192 }
+                      - { motif: Garis, quantity: 60, share: 0.115 }
+                    topCities:
+                      - { customerCity: Jakarta, quantity: 300, share: 0.577 }
+                      - { customerCity: Bandung, quantity: 140, share: 0.269 }
+                      - { customerCity: Tasikmalaya, quantity: 80, share: 0.154 }
+                    monthlyTrend:
+                      - { month: '2026-06', quantity: 520 }
+                    forecasts:
+                      - { seriesId: total, label: Total, granularity: month, lastActualQuantity: 520, nextPeriod: '2026-07', value: 310, lower: 240, upper: 380 }
                   createdAt: '2026-11-30T09:25:00Z'
         '400':
           $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /summary/history:
     get:
@@ -642,6 +789,8 @@ paths:
                         $ref: '#/components/schemas/PaginationMeta'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
 
   /summary/{id}:
     get:
@@ -668,6 +817,8 @@ paths:
                         $ref: '#/components/schemas/Summary'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PasswordChangeRequired'
         '404':
           description: Not found
           content:
@@ -683,7 +834,7 @@ paths:
   /health:
     get:
       tags: [Health]
-      summary: Service health; also used to wake Render and Neon before a demo
+      summary: Service health; also used to wake the back-end host and Neon before a demo
       operationId: getHealth
       security: []
       responses:
@@ -787,6 +938,17 @@ components:
                 error:
                   code: TOKEN_EXPIRED
                   message: Sesi berakhir. Silakan login kembali.
+    PasswordChangeRequired:
+      description: Admin logged in with a temporary password and must change it first (`PUT /auth/password`)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          example:
+            success: false
+            error:
+              code: PASSWORD_CHANGE_REQUIRED
+              message: Buat password baru terlebih dahulu.
     OrderNotFound:
       description: Order not found
       content:
@@ -861,6 +1023,7 @@ components:
         - UNAUTHORIZED
         - TOKEN_EXPIRED
         - INVALID_CREDENTIALS
+        - PASSWORD_CHANGE_REQUIRED
         - NOT_FOUND
         - ORDER_NOT_FOUND
         - SERIES_NOT_FOUND
@@ -906,10 +1069,28 @@ components:
 
     User:
       type: object
-      required: [username, displayName]
+      required: [username, displayName, mustChangePassword]
       properties:
         username: { type: string }
-        displayName: { type: string }
+        displayName:
+          type: string
+          description: From `admins.display_name` (default "Admin Deden Batik").
+        mustChangePassword:
+          type: boolean
+          description: |
+            true after `npm run reset-password` (temporary password). FE sends the admin straight
+            to the "Buat password baru" page and keeps other pages locked until it is false.
+
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, minLength: 1 }
+        newPassword:
+          type: string
+          minLength: 8
+          maxLength: 72
+          description: 8–72 characters (bcrypt limit), different from currentPassword.
 
     LoginResult:
       type: object
@@ -1129,21 +1310,33 @@ components:
             dummy: { type: integer, minimum: 0 }
         generatedAt: { type: string, format: date-time }
 
+    Period:
+      type: string
+      description: '`YYYY-MM` for `month`; ISO week `YYYY-Www` (Monday–Sunday) for `week`, e.g. `2026-W24` = 8–14 June 2026.'
+      pattern: '^\d{4}-(0[1-9]|1[0-2])$|^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$'
+
+    PeriodPoint:
+      type: object
+      required: [period, quantity]
+      properties:
+        period:
+          $ref: '#/components/schemas/Period'
+        quantity: { type: integer, minimum: 0 }
+
     ForecastPoint:
       type: object
-      required: [month, value, lower, upper]
+      required: [period, value, lower, upper]
       description: Integers >= 0 with lower <= value <= upper.
       properties:
-        month:
-          type: string
-          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        period:
+          $ref: '#/components/schemas/Period'
         value: { type: integer, minimum: 0 }
         lower: { type: integer, minimum: 0 }
         upper: { type: integer, minimum: 0 }
 
     ForecastSeries:
       type: object
-      required: [seriesId, label, type, status, monthsAvailable, minMonthsRequired, actual, forecast]
+      required: [seriesId, label, type, status, pointsAvailable, minPointsRequired, actual, forecast]
       properties:
         seriesId:
           type: string
@@ -1157,25 +1350,37 @@ components:
           enum: [ok, insufficient_data, unavailable]
           description: |
             ok → actual + forecast with range and "prediksi" label;
-            insufficient_data → "Data belum cukup (minimal 6 bulan)";
+            insufficient_data → "Data belum cukup (minimal 6 bulan)" / "(minimal 12 minggu)", from minPointsRequired;
             unavailable → "Layanan prediksi sedang tidak tersedia", show actual only.
-        monthsAvailable: { type: integer, minimum: 0 }
-        minMonthsRequired: { type: integer, const: 6 }
+        pointsAvailable:
+          type: integer
+          minimum: 0
+          description: Periods of real history from the first period with orders.
+        minPointsRequired:
+          type: integer
+          enum: [6, 12]
+          description: 6 months or 12 weeks.
         actual:
           type: array
           items:
-            $ref: '#/components/schemas/MonthPoint'
+            $ref: '#/components/schemas/PeriodPoint'
         forecast:
           type: array
-          maxItems: 3
+          maxItems: 4
           items:
             $ref: '#/components/schemas/ForecastPoint'
 
     ForecastResult:
       type: object
-      required: [generatedAt, stale, model, lastActualMonth, series]
+      required: [granularity, generatedAt, stale, model, lastActualPeriod, series]
       properties:
-        generatedAt: { type: string, format: date-time }
+        granularity:
+          type: string
+          enum: [month, week]
+        generatedAt:
+          type: string
+          format: date-time
+          description: When the model was last refitted and this forecast computed.
         stale:
           type: boolean
           description: Orders changed after generatedAt; a refresh is running or failed.
@@ -1183,12 +1388,11 @@ components:
           type: object
           required: [name, version, intervalMethod]
           properties:
-            name: { type: string, examples: [GRU, LSTM, naive_baseline] }
+            name: { type: string, examples: [naive_baseline, seasonal_naive, ridge_time_features] }
             version: { type: string }
             intervalMethod: { type: string }
-        lastActualMonth:
-          type: string
-          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        lastActualPeriod:
+          $ref: '#/components/schemas/Period'
         series:
           type: array
           items:
@@ -1207,7 +1411,7 @@ components:
 
     Summary:
       type: object
-      required: [period, text, source, fallbackReason, facts, createdAt]
+      required: [period, text, recommendations, source, fallbackReason, facts, createdAt]
       properties:
         id:
           type: [string, 'null']
@@ -1221,6 +1425,15 @@ components:
             to: { type: string, format: date }
             label: { type: string, examples: [Juni 2026] }
         text: { type: string }
+        recommendations:
+          type: array
+          maxItems: 3
+          description: |
+            0–3 short actions for the owner (api-notes §6 → Rekomendasi). Shown as a list under the text.
+            When the AI service is down the back-end builds them with the same rules.
+          items:
+            type: string
+            maxLength: 200
         source:
           type: string
           enum: [gemini, template]
