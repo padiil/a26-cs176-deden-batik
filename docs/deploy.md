@@ -67,7 +67,6 @@ PR dari fork tidak mendapat secret, jadi job deploy dilewati (test tetap jalan).
 | Host BE | `DATABASE_URL` | connection string role `app_rw` (Neon, **pooled**) |
 | | `JWT_SECRET` | `openssl rand -hex 32` |
 | | `JWT_EXPIRES_IN` | `8h` |
-| | `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` | hash bcrypt, bukan password asli |
 | | `AI_SERVICE_URL` | URL Vercel layanan AI, contoh `https://a26-cs176-ai.vercel.app` |
 | | `AI_SERVICE_KEY` | sama persis dengan di layanan AI |
 | | `CORS_ORIGIN` | URL Vercel FE |
@@ -122,7 +121,7 @@ Sudah live: project Vercel `a26-cs176-ai`, URL **https://a26-cs176-ai.vercel.app
 Catatan:
 - Deploy lewat GitHub Actions, bukan Git integration Vercel: lihat "Batas Vercel Hobby" di atas.
 - Function timeout 30 detik (`ai-service/vercel.json`). Cold start serverless beberapa detik, jauh lebih cepat dari instance yang tidur.
-- Batas bundle 500 MB: model diekspor ke ONNX dan dijalankan dengan `onnxruntime`. File model inferensi di-commit di `ai-service/models/` (deploy diambil dari isi repo); lihat `ai-service/README.md` → Model.
+- Batas bundle 500 MB: model dilatih ulang di tiap request dari riwayat yang dikirim BE, jadi tidak ada file bobot yang di-deploy. Dependensi runtime dijaga kecil (tanpa `tensorflow`); lihat `ai-service/README.md` → Model.
 - Function serverless tidak menyimpan state antar request. Layanan AI memang stateless, jadi aman.
 
 ### `AI_SERVICE_KEY` (rahasia bersama AI ↔ BE)

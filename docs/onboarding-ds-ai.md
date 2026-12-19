@@ -32,7 +32,7 @@ cp .env.example .env
 | [`../data-science/README.md`](../data-science/README.md) | Layout notebook, sumber data, privasi, format file |
 | [`api/api-notes.md`](api/api-notes.md) §4 | Definisi metrik dashboard. Angka notebook harus sama dengan dashboard |
 | [`api/api-notes.md`](api/api-notes.md) §5 | Series prediksi (top 5 motif + `lainnya` + `total`) dan aturan slug |
-| [`api/api-notes.md`](api/api-notes.md) §7 | Kolom `monthly_series.csv` dan pembagian data latih/uji |
+| [`api/api-notes.md`](api/api-notes.md) §5, §7 | Kalender musiman; kolom `monthly_series.csv`/`weekly_series.csv`, fitur waktu, **aturan data dummy**, pembagian latih/uji |
 | [`api/api-notes.md`](api/api-notes.md) §10 dan issue #21 | Keputusan yang masih terbuka, banyak yang milik DS |
 | [`templates/template-impor-pesanan.csv`](templates/template-impor-pesanan.csv) | Header file yang bisa diimpor ke aplikasi |
 
@@ -42,13 +42,14 @@ cp .env.example .env
 foto nota (Drive privat)
   → transkripsi (Google Sheet privat)                      Fadil D., #16
   → data-science/data/processed/orders_real_*.csv          di-commit, tanpa nama/harga
-dummy 36 bulan
+dummy (pola mengikuti data asli, jumlah ≤ data asli; hanya untuk uji pipeline)
   → data-science/data/processed/orders_dummy.csv           Insiroh, #17
+orders_real_*.csv
+  → diimpor ke aplikasi (halaman impor) → database Neon main → dashboard + prediksi
+orders_dummy.csv
+  → hanya database dev (npm run seed-dummy), TIDAK ke Neon main
 file processed
-  → diimpor ke aplikasi (halaman impor, dataSource real/dummy)
-  → database Neon → dashboard
-file processed
-  → 05_timeseries → data-science/data/processed/monthly_series.csv → Iqbal
+  → 05_timeseries → monthly_series.csv + weekly_series.csv → Iqbal
 ```
 
 - **Database masih kosong** sampai fitur impor (#7) selesai. Sampai saat itu, kerjakan semuanya dari CSV di `data/processed/`.
@@ -92,7 +93,7 @@ Setelah itu buka PR seperti biasa ([CONTRIBUTING](../CONTRIBUTING.md) bagian 3 l
 | Orang | Urutan | Catatan |
 |---|---|---|
 | Fadil D. | #16 transkripsi nota Juni + daftar pertanyaan untuk admin → `02_assessing` → `03_cleaning` → `orders_real_*.csv` | Pertanyaan ke admin UMKM dikirim lewat Iqbal (PIC); jawabannya dicatat di api-notes §10 |
-| Insiroh | Keputusan DS di #21 (metrik, `Tidak Diketahui`, slug, rentang dummy) → #17 dummy + `monthly_series.csv` **versi awal secepatnya** → kamus data | Iqbal menunggu `monthly_series.csv` untuk melatih model |
+| Insiroh | Keputusan DS di #21 (metrik, `Tidak Diketahui`, slug) → #17 `seasonal_events.csv` + dummy (aturan api-notes §7) + `monthly_series.csv`/`weekly_series.csv` **versi awal secepatnya** → kamus data | Iqbal menunggu file series untuk membangun pipeline |
 | Keduanya | Setelah BE #8 selesai: cocokkan angka dashboard dengan notebook | Skenario uji Dashboard |
 
 ## 3. AI (Iqbal)
@@ -102,7 +103,7 @@ Setelah itu buka PR seperti biasa ([CONTRIBUTING](../CONTRIBUTING.md) bagian 3 l
 | File | Isi |
 |---|---|
 | [`../ai-service/README.md`](../ai-service/README.md) | Cara menjalankan, layout, deploy, kebijakan file model |
-| [`api/ai-service.openapi.yaml`](api/ai-service.openapi.yaml) | Kontrak `/forecast` (input riwayat bulanan, output titik + rentang) |
+| [`api/ai-service.openapi.yaml`](api/ai-service.openapi.yaml) | Kontrak `/forecast` (input riwayat bulanan atau mingguan, output titik + rentang) |
 | [`api/api-notes.md`](api/api-notes.md) §5, §7 | Aturan prediksi dan dataset |
 | [`../ai-service/app/forecasting.py`](../ai-service/app/forecasting.py) | Interface `Forecaster` dan `StubForecaster` yang harus diganti |
 | Issue #14, #21 bagian Model | Kriteria selesai dan keputusan yang masih terbuka |
@@ -116,26 +117,24 @@ python -m uvicorn app.main:app --reload    # Swagger: http://localhost:8000/docs
 python -m pytest -q                        # semua test kontrak harus lulus
 ```
 
-### c. Dari training sampai produksi
+### c. Dari eksperimen sampai produksi
 
-1. **Training** di `ai-service/training/` (notebook + `requirements-train.txt` berisi `tensorflow`, `tf2onnx`, dll). Colab dengan GPU boleh. Folder ini tidak ikut ter-deploy.
-2. **Data**: `data-science/data/processed/monthly_series.csv` dari Insiroh (#17). Sebelum file itu ada, mulai dari baseline naif dan pipeline dengan data dummy kecil yang formatnya sama (api-notes §7).
-3. **Ekspor** model terpilih ke ONNX:
-   - `ai-service/models/forecaster.onnx`: model inferensi, **di-commit** (deploy diambil dari isi repo, jadi file model harus ada di repo).
-   - `ai-service/models/forecaster.json`: konstanta normalisasi, kuantil residual untuk rentang, nama dan versi model. **Di-commit.**
-   - Checkpoint training (`.keras`, `.h5`) **tidak** di-commit (sudah di-ignore). Simpan di Google Drive.
-4. **Runtime**: di `ai-service/requirements.txt` cukup tambah `numpy` dan `onnxruntime`. **Jangan** masukkan `tensorflow`; bundle Vercel dibatasi 500 MB.
-5. **Kode**: ganti `StubForecaster` di `app/forecasting.py`. `MODEL_PATH` (di `app/config.py`) belum dipakai kode mana pun; beri default `models/forecaster.onnx`. Perilaku yang diharapkan:
-   - file model tidak ada dan `MODEL_PATH` kosong → tetap pakai stub, supaya test dan dev orang lain tetap jalan;
-   - `MODEL_PATH` diisi tapi gagal dimuat → `/health` membalas `status: degraded`, `model_loaded: false`, dan `/forecast` membalas 503 `MODEL_NOT_LOADED` (keduanya sudah ada di kontrak).
-6. **Hasil evaluasi**: isi tabel MAE/RMSE di `ai-service/README.md`.
-7. **Deploy**: otomatis lewat GitHub Actions. PR-mu dapat preview, dan setelah di-merge langsung ke production ([CONTRIBUTING](../CONTRIBUTING.md) bagian 6).
+Hasil mentoring DS 12 Des mengubah rencana awal (LSTM/GRU + ONNX). Detail di [api-notes §5 dan §7](api/api-notes.md).
+
+1. **Data asli dulu.** 80% pekerjaan ML ada di data. Data asli baru 1 minggu; bantu Fadil D. dan teruskan pertanyaan ke UMKM (nota bulan lain, bulan-bulan ramai: api-notes §10 no. 4 dan 7).
+2. **Eksperimen** di `ai-service/training/` (notebook + `requirements-train.txt`). Bandingkan **minimal 2 model** dengan metrik yang sama (playbook): baseline naif vs model sederhana dengan fitur waktu. Bulanan dan mingguan.
+3. **Evaluasi di data asli** (rolling-origin). Dummy hanya untuk memastikan pipeline jalan, tidak untuk memilih model.
+4. **Kode produksi**: ganti `StubForecaster` di `app/forecasting.py`. `predict` **melatih model pada `series.history` lalu memprediksi**, di setiap request. Tidak ada file bobot; setiap refresh BE = retrain (permintaan mentor).
+5. **Runtime**: dependensi kecil di `ai-service/requirements.txt` (mis. `numpy`, `pandas`, `scikit-learn` atau `statsmodels`). **Jangan** `tensorflow`; bundle Vercel dibatasi 500 MB.
+6. **Hasil evaluasi**: isi tabel di `ai-service/README.md`, termasuk daftar fitur yang dipakai dan alasannya (mentor menanyakan ini).
+7. **Submission**: simpan snapshot model hasil notebook (`.pkl`/`.joblib`) di Google Drive, bagikan ke `capstone@student.devacademy.id`, tautkan di README (#30).
+8. **Deploy**: otomatis lewat GitHub Actions. PR-mu dapat preview, dan setelah di-merge langsung ke production ([CONTRIBUTING](../CONTRIBUTING.md) bagian 6).
 
 ### d. Urutan pengerjaan
 
 | Urutan | Issue | Catatan |
 |---|---|---|
-| 1 | #14 baseline + pipeline evaluasi | Bisa mulai sekarang dengan data dummy kecil |
-| 2 | #21 bagian Model | Putuskan data validasi dan normalisasi |
-| 3 | #14 LSTM vs GRU, ekspor ONNX, ganti stub | Butuh `monthly_series.csv` dari Insiroh (#17) |
+| 1 | #14 baseline + pipeline evaluasi (bulanan dan mingguan) | Bisa mulai sekarang dengan dummy kecil, khusus uji pipeline |
+| 2 | Kontak admin UMKM | Minta nota bulan lain + bulan ramai (api-notes §10 no. 4 dan 7). Paling menentukan |
+| 3 | #14 model sederhana + fitur waktu, ganti stub | Evaluasi di data asli begitu datanya ada |
 | paralel | Kontak admin UMKM | Teruskan pertanyaan dari DS (api-notes §10) |

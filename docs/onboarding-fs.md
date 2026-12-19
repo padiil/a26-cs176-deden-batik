@@ -13,6 +13,8 @@ Sebelum mulai, selesaikan dulu [`CONTRIBUTING.md`](../CONTRIBUTING.md) bagian 1 
 | [`api/api-notes.md`](api/api-notes.md) | §2–§6: model `Order`, impor, metrik dashboard, prediksi, ringkasan | BE |
 | [`api/api-notes.md`](api/api-notes.md) | §9 Checklist sinkron FE | FE |
 | [`../db/migrations/001_init.sql`](../db/migrations/001_init.sql) | Tabel yang **sudah dibuat** di Neon | BE |
+| [`../db/migrations/002_admins.sql`](../db/migrations/002_admins.sql) | Tabel akun admin (kontrak 0.2.0) | BE |
+| [`../db/migrations/003_forecast_granularity.sql`](../db/migrations/003_forecast_granularity.sql) | Prediksi bulanan + mingguan, kolom rekomendasi (kontrak 0.2.0, mentoring 12 Des) | BE |
 | Issue #21 | Hal di kontrak yang belum diputuskan | FE, BE |
 
 ## 2. Pindahkan kode lama
@@ -90,7 +92,7 @@ Salin isi repo lama ke `frontend/` (atau `backend/`) **tanpa** `.git/`, `node_mo
 Khusus BE:
 
 - **Tabel sudah ada di Neon** (`db/migrations/001_init.sql`). Kode BE memakai tabel itu apa adanya. Matikan `sequelize.sync()`, `prisma migrate`/`db push`, atau auto-migrate lain. Role `app_rw` memang tidak bisa membuat atau mengubah tabel.
-- Perlu ubah skema? Buat file baru `db/migrations/002_<ringkas>.sql` lewat PR. Fadhil yang menjalankannya di Neon.
+- Perlu ubah skema? Buat file baru dengan nomor berikutnya (`db/migrations/004_<ringkas>.sql`) lewat PR. Fadhil yang menjalankannya di Neon.
 - Daftarkan route `/orders/options` dan `/orders/import/template` **sebelum** `/orders/:id` di Express. Kalau terbalik, `/orders/options` tertangkap sebagai `:id`.
 
 Setelah PR di-merge, rapikan repo lama:
@@ -141,14 +143,18 @@ PORT=3000
 DATABASE_URL=<branch dev, minta ke Fadhil (lead)>
 JWT_SECRET=<buat sendiri, lihat bagian 4>
 JWT_EXPIRES_IN=8h
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD_HASH='<hash, lihat bagian 4>'
 AI_SERVICE_URL=http://127.0.0.1:4011
 AI_SERVICE_KEY=isi-bebas-untuk-mock
 CORS_ORIGIN=http://localhost:5173
+FORECAST_DATA_SOURCE=all
+ALLOW_DUMMY_SEED=true
 ```
 
 `DATABASE_URL` untuk lokal mengarah ke **branch `dev`** database Neon (salinan terpisah). Data uji coba (impor, hapus) tidak mengganggu data demo dan data yang dibaca tim DS.
+
+Dua baris terakhir **hanya untuk lokal/dev**: mengizinkan `npm run seed-dummy` mengisi data dummy dan memakai dummy untuk menguji prediksi. Di host produksi keduanya tidak di-set (default `FORECAST_DATA_SOURCE=real`), karena database produksi hanya berisi data asli ([api-notes §7](api/api-notes.md#aturan-data-dummy-hasil-mentoring)).
+
+Akun admin ada di tabel `admins` (sejak kontrak 0.2.0), bukan di `.env`. Untuk login lokal, jalankan sekali di folder `backend/`: `npm run reset-password`. Skrip menampilkan password sementara; login dengan itu, lalu buat password sendiri di halaman "Buat password baru". Aturan lengkap: [api-notes §1](api/api-notes.md#akun-admin-dan-password-sejak-020).
 
 Untuk mencoba layanan AI yang asli: `AI_SERVICE_URL=https://a26-cs176-ai.vercel.app`, dan `AI_SERVICE_KEY` diminta ke Fadhil (lead).
 
@@ -189,7 +195,6 @@ Setelah host BE dipilih (#11), BE ter-deploy otomatis dari `main`. FE tinggal me
 | `DATABASE_URL` (branch `dev`) | BE; FE kalau menjalankan BE sendiri | Fadhil (lead), lewat chat pribadi WhatsApp |
 | `AI_SERVICE_KEY` | BE | Fadhil (lead), hanya untuk layanan AI asli. Untuk mock, isi bebas |
 | `JWT_SECRET` | BE | Buat sendiri (perintah di bawah) |
-| `ADMIN_PASSWORD_HASH` | BE | Buat sendiri dari password lokal (perintah di bawah) |
 | `VITE_API_BASE_URL` | FE | Bukan rahasia |
 
 Membuat `JWT_SECRET`:
@@ -198,13 +203,7 @@ Membuat `JWT_SECRET`:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Membuat `ADMIN_PASSWORD_HASH`. Jalankan di folder `backend/` setelah `npm install`. Kalau BE memakai paket `bcrypt`, ganti `bcryptjs` jadi `bcrypt`:
-
-```bash
-node -e "console.log(require('bcryptjs').hashSync('password-lokal-kamu', 10))"
-```
-
-Hash berisi tanda `$`, jadi di `.env` bungkus dengan tanda kutip tunggal seperti contoh di atas.
+Password admin tidak lagi lewat `.env`: pakai `npm run reset-password` (bagian 3). Password sementara yang muncul di terminal jangan dikirim ke grup.
 
 Semua variable `VITE_*` ikut ter-bundle ke browser dan bisa dibaca siapa saja. **Jangan pernah menaruh rahasia di variable `VITE_*`.**
 
