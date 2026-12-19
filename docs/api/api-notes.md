@@ -283,7 +283,7 @@ Ringkasan tidak cukup berisi insight; pemilik toko juga perlu tahu harus berbuat
 | 2 | Motif teratas yang diprediksi `naik` | "Siapkan stok Ondel lebih banyak untuk bulan Juli 2026: perkiraan 240–380 potong." |
 | 2 | Motif teratas yang diprediksi `turun` | "Permintaan Ondel diperkirakan turun (240–380 potong). Tahan produksi baru dan habiskan stok yang ada dulu." |
 | 3 | Kota teratas `share ≥ 0,5` | "Sebagian besar pesanan dari Jakarta (71,0%). Prioritaskan promosi dan pengiriman ke Jakarta." |
-| 4 | Tidak ada prediksi `ok` | "Catat setiap nota di aplikasi secara rutin supaya prediksi bisa dibuat." |
+| 4 | Tidak ada prediksi `ok` | "Catat setiap pesanan di aplikasi secara rutin supaya prediksi bisa dibuat." |
 
 - Maksimal 3, diambil dari urutan teratas. Periode tanpa data → kosong.
 - Validasi angka sama dengan `summary`; tanggal dari kalender musiman boleh muncul.
