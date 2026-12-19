@@ -287,7 +287,7 @@ def test_recommendations_without_forecast_ask_for_regular_notes(client, spec, au
     body = client.post("/summary", json=req, headers=auth).json()
     assert body["recommendations"] == [
         "Menjelang Tahun ajaran baru (mulai 1 Juli), siapkan stok Ondel lebih awal.",
-        "Catat setiap nota di aplikasi secara rutin supaya prediksi bisa dibuat.",
+        "Catat setiap pesanan di aplikasi secara rutin supaya prediksi bisa dibuat.",
     ]
 
 

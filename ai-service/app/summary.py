@@ -176,7 +176,7 @@ def template_recommendations(req: SummaryRequest, directions: list[SeriesDirecti
 
     # 4. No forecast available.
     if not facts.forecasts:
-        out.append("Catat setiap nota di aplikasi secara rutin supaya prediksi bisa dibuat.")
+        out.append("Catat setiap pesanan di aplikasi secara rutin supaya prediksi bisa dibuat.")
 
     return out[:MAX_RECOMMENDATIONS]
 
