@@ -12,6 +12,14 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = ""
     gemini_timeout_seconds: float = 10.0
+    # Thinking setting sent to Gemini: a number -> thinkingBudget (e.g. 0 = off), a word ->
+    # thinkingLevel (e.g. low), empty -> model default. Models accept different ones.
+    gemini_thinking: str = ""
+
+    @property
+    def gemini_configured(self) -> bool:
+        """Gemini is used only when both the key and the model name are set."""
+        return bool(self.gemini_api_key and self.gemini_model)
 
 
 @lru_cache

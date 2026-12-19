@@ -288,7 +288,8 @@ Ringkasan tidak cukup berisi insight; pemilik toko juga perlu tahu harus berbuat
 - Maksimal 3, diambil dari urutan teratas. Periode tanpa data → kosong.
 - Validasi angka sama dengan `summary`; tanggal dari kalender musiman boleh muncul.
 - Template cadangan BE (`AI_SERVICE_UNAVAILABLE`) memakai aturan yang sama, tanpa baris 1 kalau BE tidak punya kalender.
-- Aturan 1 menunggu `seasonal_events.csv` (#17); aturan 2–4 sudah ada di stub layanan AI.
+- Aturan 1–4 sudah jalan di layanan AI (#15). "Dalam 3 bulan" = musim pertama yang **mulai** setelah `period.to` dan paling lambat 3 bulan setelahnya. Satu tanggal ditulis "(2 Oktober)", rentang ditulis "(mulai 1 Juli)".
+- Salinan kalender di `ai-service/app/seasonal_events.csv` masih sementara (Tahun ajaran baru, Hari Batik Nasional, Akhir tahun; 2023–2027). Ramadan/Idul Fitri ikut setelah file DS dari #17 ada.
 
 ## 7. Dataset deret waktu dan data dummy (DS → AI)
 

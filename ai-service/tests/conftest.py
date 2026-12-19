@@ -6,7 +6,9 @@ import yaml
 from fastapi.testclient import TestClient
 
 os.environ["AI_SERVICE_KEY"] = "test-key"
-os.environ.pop("GEMINI_API_KEY", None)
+# Empty values override any local .env, so tests never call the real Gemini API.
+os.environ["GEMINI_API_KEY"] = ""
+os.environ["GEMINI_MODEL"] = ""
 
 from app.config import get_settings  # noqa: E402
 from app.main import app  # noqa: E402
