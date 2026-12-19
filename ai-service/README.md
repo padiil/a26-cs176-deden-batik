@@ -50,7 +50,9 @@ python -m pytest -q        # from ai-service/, venv active
 | `AI_SERVICE_KEY` | yes | Shared secret with the back-end. If empty, every protected request is rejected (fails closed). |
 | `GEMINI_API_KEY` | no | Without it (or without `GEMINI_MODEL`), summaries use the template. |
 | `GEMINI_MODEL` | no | Gemini model name, e.g. a current Flash model from Google AI Studio; never hardcode it. |
-| `GEMINI_TIMEOUT_SECONDS` | no | Default 10. |
+| `GEMINI_TIMEOUT_SECONDS` | no | Default 10. Per attempt. |
+| `GEMINI_MAX_ATTEMPTS` | no | Default 3. A rejected, failed or timed-out answer is tried again; a quota error is not. |
+| `GEMINI_TOTAL_BUDGET_SECONDS` | no | Default 15. All attempts together; keeps `/summary` under the back-end's 20 s wait. |
 | `GEMINI_THINKING` | no | Number = `thinkingBudget` (`0` = off), word = `thinkingLevel` (`low`, `minimal`), empty = model default. Models accept different ones; a rejected value shows up as `GEMINI_ERROR` (HTTP 400) in the logs. |
 
 ## Layout
@@ -95,7 +97,8 @@ Rules: api-notes §6. How it works:
 2. The template summary and the recommendations (rules 1–4) are always built first. Rule 1 uses `app/seasonal_events.csv`: the first season that starts within 3 months after `period.to`.
 3. If `GEMINI_API_KEY` and `GEMINI_MODEL` are set and the period has orders, Gemini gets the facts (Indonesian keys, numbers pre-formatted, e.g. `16,8%`, `240–380 potong`), the draft recommendations and one few-shot example, and returns JSON `{summary, recommendations}`.
 4. The output is checked: every number must appear in the request, in the template texts (e.g. `minggu 29 Juni 2026`), as a share in percent (`16,8%` or `17%`), or as a date of the chosen season; same number of recommendations, each ≤ 200 characters; summary ≤ 130 words. Data that is not `real` → the dummy note is appended if Gemini left it out.
-5. Any failure → template, HTTP 200: timeout → `GEMINI_TIMEOUT`, 429 → `GEMINI_QUOTA_EXCEEDED`, other HTTP/network/blocked → `GEMINI_ERROR`, check failed or not JSON → `GEMINI_OUTPUT_REJECTED`. The reason is logged.
+5. A failed attempt (`GEMINI_OUTPUT_REJECTED`, `GEMINI_TIMEOUT`, `GEMINI_ERROR`) is retried up to `GEMINI_MAX_ATTEMPTS` times within `GEMINI_TOTAL_BUDGET_SECONDS`; no new attempt starts with less than 2 s left. A 429 is not retried.
+6. Failure after the retries → template, HTTP 200: timeout → `GEMINI_TIMEOUT`, 429 → `GEMINI_QUOTA_EXCEEDED`, other HTTP/network/blocked → `GEMINI_ERROR`, check failed or not JSON → `GEMINI_OUTPUT_REJECTED`. The reason is logged.
 
 Tests (`tests/test_summary_gemini.py`) replace the Gemini API with `httpx.MockTransport`; they never call the network.
 
