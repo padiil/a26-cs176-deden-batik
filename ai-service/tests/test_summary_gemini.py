@@ -214,3 +214,62 @@ def test_prompt_marks_few_shot_as_another_shop(use_gemini, spec, auth):
     contents = json.loads(seen[0].content)["contents"]
     assert contents[0]["parts"][0]["text"].startswith("CONTOH")
     assert contents[-1]["parts"][0]["text"].startswith("DATA TOKO INI")
+
+
+def _sequence(*replies: Handler) -> Handler:
+    """Answer the n-th Gemini call with the n-th handler (the last one repeats)."""
+    calls = iter(range(10_000))
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return replies[min(next(calls), len(replies) - 1)](request)
+
+    return handler
+
+
+@pytest.mark.parametrize(
+    "first",
+    [
+        lambda _: gemini_reply({**GOOD_ANSWER, "summary": GOOD_ANSWER["summary"] + " Omzet naik 25%."}),
+        _raise(httpx.ReadTimeout("slow")),
+        lambda _: httpx.Response(500, json={"error": {"status": "INTERNAL"}}),
+    ],
+    ids=["rejected", "timeout", "server-500"],
+)
+def test_failed_attempt_is_retried(use_gemini, spec, auth, first):
+    seen = use_gemini(_sequence(first, lambda _: gemini_reply(GOOD_ANSWER)))
+    body = post_summary(spec, auth)
+    assert (body["source"], body["fallback_reason"]) == ("gemini", None)
+    assert body["summary"] == GOOD_ANSWER["summary"]
+    assert len(seen) == 2
+
+
+def test_template_after_all_attempts_fail(use_gemini, spec, auth):
+    bad = {**GOOD_ANSWER, "summary": GOOD_ANSWER["summary"] + " Omzet naik 25%."}
+    seen = use_gemini(lambda _: gemini_reply(bad))
+    body = post_summary(spec, auth)
+    assert (body["source"], body["fallback_reason"]) == ("template", "GEMINI_OUTPUT_REJECTED")
+    assert len(seen) == 3
+
+
+def test_quota_error_is_not_retried(use_gemini, spec, auth):
+    seen = use_gemini(lambda _: httpx.Response(429, json={"error": {"status": "RESOURCE_EXHAUSTED"}}))
+    body = post_summary(spec, auth)
+    assert body["fallback_reason"] == "GEMINI_QUOTA_EXCEEDED"
+    assert len(seen) == 1
+
+
+def test_attempts_follow_settings(monkeypatch, use_gemini, spec, auth):
+    seen = use_gemini(lambda _: httpx.Response(500, json={"error": {"status": "INTERNAL"}}))
+    monkeypatch.setenv("GEMINI_MAX_ATTEMPTS", "1")
+    get_settings.cache_clear()
+    post_summary(spec, auth)
+    assert len(seen) == 1
+
+
+def test_no_new_attempt_without_time_budget(monkeypatch, use_gemini, spec, auth):
+    seen = use_gemini(lambda _: httpx.Response(500, json={"error": {"status": "INTERNAL"}}))
+    monkeypatch.setenv("GEMINI_TOTAL_BUDGET_SECONDS", "1")
+    get_settings.cache_clear()
+    body = post_summary(spec, auth)
+    assert body["source"] == "template"
+    assert len(seen) == 1

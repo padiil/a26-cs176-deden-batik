@@ -372,6 +372,13 @@ def check_output(
 # ---------- entry point ----------
 
 
+# Answers are not deterministic, so a rejected answer or a transient failure is worth another try.
+# A quota error is not: asking again right away only spends more of the quota.
+RETRYABLE_REASONS: frozenset[str] = frozenset({"GEMINI_OUTPUT_REJECTED", "GEMINI_TIMEOUT", "GEMINI_ERROR"})
+# Do not start another attempt with less time left than this.
+MIN_ATTEMPT_SECONDS = 2.0
+
+
 @dataclass
 class SummaryResult:
     summary: str
@@ -395,25 +402,41 @@ def summarize(
         return template
 
     started = time.perf_counter()
-    try:
-        data = generate_json(
-            api_key=settings.gemini_api_key,
-            model=settings.gemini_model,
-            system_instruction=SYSTEM_INSTRUCTION,
-            contents=build_contents(req, directions, drafts),
-            timeout_seconds=settings.gemini_timeout_seconds,
-            thinking=settings.gemini_thinking,
-            transport=transport,
-        )
-        allowed = allowed_numbers(req, [text, *drafts], season_ahead(req))
-        summary, recs = check_output(data, req, drafts, allowed)
-    except GeminiError as exc:
-        logger.warning("Gemini fallback %s: %s", exc.reason, exc.detail)
-        template.fallback_reason = exc.reason
-        return template
+    deadline = started + settings.gemini_total_budget_seconds
+    contents = build_contents(req, directions, drafts)
+    allowed = allowed_numbers(req, [text, *drafts], season_ahead(req))
+    last_error: GeminiError | None = None
 
-    logger.info("Gemini summary ok in %d ms", round((time.perf_counter() - started) * 1000))
-    return SummaryResult(summary, "gemini", None, settings.gemini_model, recs)
+    for attempt in range(1, max(1, settings.gemini_max_attempts) + 1):
+        remaining = deadline - time.perf_counter()
+        if attempt > 1 and remaining < MIN_ATTEMPT_SECONDS:
+            break
+        try:
+            data = generate_json(
+                api_key=settings.gemini_api_key,
+                model=settings.gemini_model,
+                system_instruction=SYSTEM_INSTRUCTION,
+                contents=contents,
+                timeout_seconds=min(settings.gemini_timeout_seconds, remaining),
+                thinking=settings.gemini_thinking,
+                transport=transport,
+            )
+            summary, recs = check_output(data, req, drafts, allowed)
+        except GeminiError as exc:
+            last_error = exc
+            logger.warning("Gemini attempt %d failed %s: %s", attempt, exc.reason, exc.detail)
+            if exc.reason not in RETRYABLE_REASONS:
+                break
+            continue
+
+        elapsed_ms = round((time.perf_counter() - started) * 1000)
+        logger.info("Gemini summary ok on attempt %d in %d ms", attempt, elapsed_ms)
+        return SummaryResult(summary, "gemini", None, settings.gemini_model, recs)
+
+    assert last_error is not None
+    logger.warning("Gemini fallback %s after retries", last_error.reason)
+    template.fallback_reason = last_error.reason
+    return template
 
 
 def build_response(result: SummaryResult, directions: list[SeriesDirection], latency_ms: int) -> SummaryResponse:
