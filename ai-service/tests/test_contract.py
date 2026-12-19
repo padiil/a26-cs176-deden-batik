@@ -262,10 +262,13 @@ def test_summary_spec_example(client, spec, auth):
     assert "Ondel" in body["summary"]
     assert "Juli 2026" in body["summary"]
     assert "dummy" not in body["summary"]
-    # Rule-based recommendations: Ondel is "turun", Jakarta has 71% (>= 50%).
-    assert len(body["recommendations"]) == 2
-    assert body["recommendations"][0].startswith("Permintaan Ondel diperkirakan turun")
-    assert "Jakarta" in body["recommendations"][1]
+    # Rule-based recommendations, in rule order: season within 3 months of June (Tahun ajaran
+    # baru, July), Ondel is "turun", Jakarta has 71% (>= 50%).
+    assert body["recommendations"] == [
+        "Menjelang Tahun ajaran baru (mulai 1 Juli), siapkan stok Ondel lebih awal.",
+        "Permintaan Ondel diperkirakan turun (240–380 potong). Tahan produksi baru dan habiskan stok yang ada dulu.",
+        "Sebagian besar pesanan dari Jakarta (71,0%). Prioritaskan promosi dan pengiriman ke Jakarta.",
+    ]
 
 
 def test_summary_weekly_forecast_label(client, spec, auth):
@@ -274,7 +277,7 @@ def test_summary_weekly_forecast_label(client, spec, auth):
     fact.update(granularity="week", next_period="2026-W27", value=400, lower=300, upper=500)
     body = client.post("/summary", json=req, headers=auth).json()
     assert "minggu 29 Juni 2026" in body["summary"]
-    assert body["recommendations"][0].startswith("Siapkan stok Ondel")
+    assert body["recommendations"][1].startswith("Siapkan stok Ondel")
 
 
 def test_recommendations_without_forecast_ask_for_regular_notes(client, spec, auth):
@@ -282,7 +285,31 @@ def test_recommendations_without_forecast_ask_for_regular_notes(client, spec, au
     req["facts"]["forecasts"] = []
     req["facts"]["top_cities"][0]["share"] = 0.4
     body = client.post("/summary", json=req, headers=auth).json()
-    assert body["recommendations"] == ["Catat setiap nota di aplikasi secara rutin supaya prediksi bisa dibuat."]
+    assert body["recommendations"] == [
+        "Menjelang Tahun ajaran baru (mulai 1 Juli), siapkan stok Ondel lebih awal.",
+        "Catat setiap nota di aplikasi secara rutin supaya prediksi bisa dibuat.",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("period", "expected"),
+    [
+        # Single-day event: Hari Batik Nasional (2 Oct) is the first season after August.
+        ({"from": "2026-08-01", "to": "2026-08-31", "label": "Agustus 2026"}, "Menjelang Hari Batik Nasional (2 Oktober)"),
+        # Nothing in the calendar starts between 31 Jan and 30 Apr.
+        ({"from": "2026-01-01", "to": "2026-01-31", "label": "Januari 2026"}, None),
+        # A season already running when the period ends is not "ahead".
+        ({"from": "2026-07-01", "to": "2026-07-31", "label": "Juli 2026"}, "Menjelang Hari Batik Nasional"),
+    ],
+)
+def test_seasonal_recommendation_looks_three_months_ahead(client, auth, spec, period, expected):
+    req = example(spec, "/summary")
+    req["period"] = period
+    recs = client.post("/summary", json=req, headers=auth).json()["recommendations"]
+    if expected is None:
+        assert not any(r.startswith("Menjelang") for r in recs)
+    else:
+        assert recs[0].startswith(expected)
 
 
 @pytest.mark.parametrize(
@@ -313,6 +340,7 @@ def test_summary_numbers_come_from_facts(client, spec, auth):
     text = " ".join([body["summary"], *body["recommendations"]])
     allowed = {str(n) for n in re.findall(r"\d+", str(req))}
     allowed |= {"16", "8", "71", "0"}  # percent renderings of share 0.168 / 0.71 -> "16,8%", "71,0%"
+    allowed |= {"1"}  # seasonal calendar date: "Tahun ajaran baru (mulai 1 Juli)"
     numbers = set(re.findall(r"\d+", text))
     assert numbers <= allowed, numbers - allowed
 

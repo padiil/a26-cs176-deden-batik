@@ -47,3 +47,6 @@ Thumbs.db
 
 # Vercel CLI
 .vercel/
+
+# Model snapshot for the Dicoding submission (uploaded to Google Drive, #30)
+ai-service/training/model_snapshot/
