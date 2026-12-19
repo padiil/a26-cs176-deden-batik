@@ -139,14 +139,12 @@ Jangan `git push --force`, dan jangan rebase branch yang sudah punya PR. Kalau b
 
 ## 6. Deploy
 
-Vercel paket gratis (Hobby) dengan repo private hanya men-deploy otomatis commit yang **author-nya pemilik akun Vercel** ([sumber](https://vercel.com/docs/deployments/troubleshoot-project-collaboration)). Commit orang lain tetap masuk `main`, tapi deploy-nya menunggu.
-
-| Folder | Project Vercel milik | Cara deploy perubahan orang lain |
+| Folder | Project Vercel milik | Deploy |
 |---|---|---|
-| `ai-service/` | Fadhil | Setelah PR orang lain di-merge, Fadhil memicu deploy dengan commit kosong ke `main` |
-| `frontend/` | Najwa | Ikut ter-deploy saat PR Najwa berikutnya di-merge. Kalau mendesak, kabari Najwa/Fadhil |
+| `ai-service/` | Fadhil | Otomatis lewat GitHub Actions: PR → test + preview (link dikomentari bot di PR), merge ke `main` → production. Siapa pun author-nya |
+| `frontend/` | Najwa | Sementara Git integration Vercel: hanya commit Najwa yang ter-deploy otomatis (batas paket Hobby). Kalau mendesak, kabari Najwa/Fadhil |
 
-Solusi permanennya dibahas di #22. Host back-end belum dipilih (#11).
+Kalau job `test` merah di PR-mu, perbaiki dulu sebelum minta review. Detail dan secret: [`docs/deploy.md`](docs/deploy.md). Host back-end: #11.
 
 ## 7. Kontrak API
 

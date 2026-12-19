@@ -128,7 +128,7 @@ Hasil mentoring DS 12 Des mengubah rencana awal (LSTM/GRU + ONNX). Detail di [ap
 5. **Runtime**: dependensi kecil di `ai-service/requirements.txt` (mis. `numpy`, `pandas`, `scikit-learn` atau `statsmodels`). **Jangan** `tensorflow`; bundle Vercel dibatasi 500 MB.
 6. **Hasil evaluasi**: isi tabel di `ai-service/README.md`, termasuk daftar fitur yang dipakai dan alasannya (mentor menanyakan ini).
 7. **Submission**: simpan snapshot model hasil notebook (`.pkl`/`.joblib`) di Google Drive, bagikan ke `capstone@student.devacademy.id`, tautkan di README (#30).
-8. **Deploy**: project Vercel layanan AI milik Fadhil. Setelah PR-mu di-merge, Fadhil memicu deploy ([CONTRIBUTING](../CONTRIBUTING.md) bagian 6).
+8. **Deploy**: otomatis lewat GitHub Actions. PR-mu dapat preview, dan setelah di-merge langsung ke production ([CONTRIBUTING](../CONTRIBUTING.md) bagian 6).
 
 ### d. Urutan pengerjaan
 

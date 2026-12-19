@@ -1,0 +1,88 @@
+# Test and deploy ai-service/ to Vercel (issue #22).
+#
+# Why Actions instead of Vercel's Git integration: on the Hobby plan with a private repo, Vercel
+# only auto-deploys commits authored by the project owner, so merges of other members' PRs were
+# never deployed. The Vercel CLI with the owner's token has no such limit.
+#
+# Secrets (repo Settings -> Secrets and variables -> Actions):
+#   VERCEL_TOKEN            token scoped to the a26-cs176-ai project (owner: Fadhil)
+#   VERCEL_ORG_ID           Vercel team id of "Fadhil Gani's projects"
+#   VERCEL_AI_PROJECT_ID    project id of a26-cs176-ai
+name: ai-service
+
+on:
+  push:
+    branches: [main]
+    paths: ["ai-service/**", "docs/api/ai-service.openapi.yaml", ".github/workflows/ai-service.yml"]
+  pull_request:
+    paths: ["ai-service/**", "docs/api/ai-service.openapi.yaml", ".github/workflows/ai-service.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ai-service-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ai-service/requirements*.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  deploy:
+    needs: test
+    # Forks get no secrets; skip instead of failing.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_AI_PROJECT_ID }}
+      VERCEL_ENV: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+      # Note: `cond && '' || x` always yields x because '' is falsy, so test the non-empty case.
+      PROD_FLAG: ${{ github.event_name != 'pull_request' && '--prod' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The Vercel Python builder installs dependencies with uv.
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --global vercel@latest
+      # The Vercel project has Root Directory = ai-service, so the CLI runs from the repo root.
+      - run: vercel pull --yes --environment=$VERCEL_ENV --token=${{ secrets.VERCEL_TOKEN }}
+      - run: vercel build $PROD_FLAG --token=${{ secrets.VERCEL_TOKEN }}
+      # Hobby plan blocks deployments whose git metadata names a commit author who is not a
+      # Vercel member. Drop .git so the CLI sends none; the build output is already in .vercel/.
+      - run: rm -rf .git
+      - id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt $PROD_FLAG --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed ($VERCEL_ENV): $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment preview URL on the PR
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body="ai-service preview (commit ${HEAD_SHA::7}): $URL  (Vercel-protected; open while logged in to Vercel)"
+          # Keep one bot comment per PR and update it on every push.
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body "$body"
