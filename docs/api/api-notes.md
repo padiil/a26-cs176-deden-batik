@@ -9,7 +9,7 @@ Kontrak resmi ada di dua file OpenAPI:
 
 File ini berisi aturan yang tidak bisa ditulis di OpenAPI: definisi metrik, aturan impor, logika fallback, dan keputusan yang belum final. **Baca keduanya.**
 
-Versi kontrak: **0.2.0** (backend dan layanan AI), 12 Desember 2026. Perubahan dari 0.1.0 ada di [Changelog](#changelog), termasuk hasil mentoring DS 12 Des.
+Versi kontrak: **0.2.1** (backend) dan **0.2.0** (layanan AI), 15 Desember 2026. Perubahan dari 0.1.0 ada di [Changelog](#changelog), termasuk hasil mentoring DS 12 Des.
 
 ```
 React (Vercel) ──▶ Express /api/v1 (host #11) ──X-API-Key──▶ FastAPI (Vercel) ──▶ Gemini
@@ -142,7 +142,10 @@ Aturan:
 - `errors` maksimal 100 entri; `skipped` tetap angka sebenarnya.
 - File terbaca → selalu 200, walau `imported` = 0. FE menampilkan gagal kalau `imported === 0`.
 - Cek tipe file dari ekstensi **dan** isi (parse/magic bytes), bukan `Content-Type` saja. `.pdf` → 415 dari server, bukan hanya dicegah `accept` di input FE.
-- Batas: 2 MB, 5000 baris data.
+- Batas: 2 MB, 5000 baris data. Lewat salah satu batas → **seluruh file ditolak, tidak ada baris yang disimpan**:
+  - lebih dari 2 MB → 413 `FILE_TOO_LARGE`, "Ukuran file maksimal 2 MB.";
+  - lebih dari 5000 baris data → 400 `IMPORT_TOO_MANY_ROWS`, "File berisi lebih dari 5.000 baris data. Pecah file menjadi beberapa bagian." Baris dihitung seperti `totalRows` (header dan baris kosong total tidak dihitung). Parser boleh berhenti di baris data ke-5001.
+- Urutan pengecekan: ukuran (413) → tipe file (415) → file kosong / kolom wajib (400) → jumlah baris (400) → validasi per baris (200 dengan `errors`).
 - `dataSource` opsional, default `real`, berlaku untuk semua baris di file. Form impor FE tidak menampilkannya. `dummy` hanya dipakai untuk mengisi database lokal/dev (§7).
 
 ## 4. Metrik dashboard (pemilik: Insiroh)
@@ -360,10 +363,11 @@ FE sudah jalan sebelum kontrak ini ada. Yang perlu dicocokkan:
 - [ ] (0.2.0) Grafik: maksimal 3 warna, highlight kalender musiman, penanda periode tertinggi (§5).
 - [ ] (0.2.0) Kartu ringkasan menampilkan `recommendations` sebagai daftar.
 - [ ] (0.2.0) Panduan desain: palet, font, komponen (#12).
+- [ ] (0.2.1) Impor: tampilkan `error.message` untuk `IMPORT_TOO_MANY_ROWS` (400) dan `FILE_TOO_LARGE` (413).
 
 ## 10. Keputusan terbuka
 
-Celah lain yang ditemukan saat review onboarding (impor `dataSource`, batas 5000 baris, slug acuan, `Tidak Diketahui`, rentang dummy, validasi model) dikumpulkan di issue #21.
+Celah lain yang ditemukan saat review onboarding (impor `dataSource`, batas 5000 baris (diputuskan di 0.2.1, §3), slug acuan, `Tidak Diketahui`, rentang dummy, validasi model) dikumpulkan di issue #21.
 
 | # | Pertanyaan | Usulan | Pemilik |
 |---|---|---|---|
@@ -377,6 +381,9 @@ Celah lain yang ditemukan saat review onboarding (impor `dataSource`, batas 5000
 
 ## Changelog
 
+- **0.2.1** (15 Des 2026), backend saja:
+  - Baru: kode error `IMPORT_TOO_MANY_ROWS` (400) untuk impor lebih dari 5000 baris data. Sebelumnya batas ini tertulis tanpa response. File ditolak utuh, sama seperti file lebih dari 2 MB.
+  - Ditulis: urutan pengecekan impor (§3).
 - **0.2.0** (12 Des 2026), hasil pencocokan FE/BE dengan kontrak dan mentoring DS 12 Des (PR kontrak v0.2.0):
   - **Merusak klien lama:** `User` punya field wajib `mustChangePassword`; endpoint lain bisa membalas 403 `PASSWORD_CHANGE_REQUIRED`.
   - **Merusak klien lama (mentoring):** prediksi punya `granularity` (`month`/`week`). Di backend: `GET /forecast` dapat parameter `granularity` dan `historyPoints` (ganti `historyMonths`); `lastActualMonth` → `lastActualPeriod`; `monthsAvailable`/`minMonthsRequired` → `pointsAvailable`/`minPointsRequired`; `month` → `period` di `actual` dan `forecast`. `Summary` punya field wajib `recommendations`; `facts.forecasts[].nextMonth` → `nextPeriod` + `granularity`. Di layanan AI: `ForecastRequest.granularity` wajib, `history[].month` → `period`, nama field yang sama di response, `SummaryResponse.recommendations`.

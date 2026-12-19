@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Deden Batik Admin API
-  version: 0.2.0
+  version: 0.2.1
   summary: Public REST API (Express) consumed by the admin web app.
   description: |
     Contract between the front-end (React) and back-end (Express) for capstone team A26-CS176.
@@ -369,6 +369,8 @@ paths:
         Invalid rows are skipped and reported; valid rows are saved (not all-or-nothing).
         Row numbers follow the file: header is row 1, first data row is row 2.
         Returns 200 whenever the file itself was readable, even if `imported` is 0.
+        A file over 2 MB (413) or over 5000 data rows (400 `IMPORT_TOO_MANY_ROWS`) is rejected whole:
+        no row is saved.
         See `api-notes.md` → Import.
       operationId: importOrders
       requestBody:
@@ -425,7 +427,7 @@ paths:
                       message: Asal pelanggan wajib diisi.
                   forecastRefresh: queued
         '400':
-          description: Empty file or missing required columns
+          description: Empty file, missing required columns, or more than 5000 data rows
           content:
             application/json:
               schema:
@@ -446,6 +448,15 @@ paths:
                     error:
                       code: IMPORT_EMPTY_FILE
                       message: File tidak berisi baris data.
+                tooManyRows:
+                  value:
+                    success: false
+                    error:
+                      code: IMPORT_TOO_MANY_ROWS
+                      message: File berisi lebih dari 5.000 baris data. Pecah file menjadi beberapa bagian.
+                      details:
+                        - field: file
+                          message: Maksimal 5.000 baris data per impor.
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1020,6 +1031,7 @@ components:
         - VALIDATION_ERROR
         - IMPORT_EMPTY_FILE
         - IMPORT_MISSING_COLUMNS
+        - IMPORT_TOO_MANY_ROWS
         - UNAUTHORIZED
         - TOKEN_EXPIRED
         - INVALID_CREDENTIALS
