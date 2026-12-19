@@ -1,0 +1,1247 @@
+period,series_id,series_label,quantity,data_source
+2023-W01,garis,Garis,65,dummy
+2023-W02,garis,Garis,170,dummy
+2023-W03,garis,Garis,83,dummy
+2023-W04,garis,Garis,208,dummy
+2023-W05,garis,Garis,186,dummy
+2023-W06,garis,Garis,239,dummy
+2023-W07,garis,Garis,165,dummy
+2023-W08,garis,Garis,50,dummy
+2023-W09,garis,Garis,48,dummy
+2023-W10,garis,Garis,150,dummy
+2023-W11,garis,Garis,2,dummy
+2023-W12,garis,Garis,38,dummy
+2023-W13,garis,Garis,100,dummy
+2023-W14,garis,Garis,69,dummy
+2023-W15,garis,Garis,158,dummy
+2023-W16,garis,Garis,19,dummy
+2023-W17,garis,Garis,20,dummy
+2023-W18,garis,Garis,110,dummy
+2023-W19,garis,Garis,147,dummy
+2023-W20,garis,Garis,73,dummy
+2023-W21,garis,Garis,214,dummy
+2023-W22,garis,Garis,85,dummy
+2023-W23,garis,Garis,70,dummy
+2023-W24,garis,Garis,60,dummy
+2023-W25,garis,Garis,155,dummy
+2023-W26,garis,Garis,100,dummy
+2023-W27,garis,Garis,60,dummy
+2023-W28,garis,Garis,195,dummy
+2023-W29,garis,Garis,200,dummy
+2023-W30,garis,Garis,202,dummy
+2023-W31,garis,Garis,66,dummy
+2023-W32,garis,Garis,143,dummy
+2023-W33,garis,Garis,209,dummy
+2023-W34,garis,Garis,95,dummy
+2023-W35,garis,Garis,10,dummy
+2023-W36,garis,Garis,20,dummy
+2023-W37,garis,Garis,90,dummy
+2023-W38,garis,Garis,300,dummy
+2023-W39,garis,Garis,211,dummy
+2023-W40,garis,Garis,353,dummy
+2023-W41,garis,Garis,155,dummy
+2023-W42,garis,Garis,0,dummy
+2023-W43,garis,Garis,95,dummy
+2023-W44,garis,Garis,288,dummy
+2023-W45,garis,Garis,20,dummy
+2023-W46,garis,Garis,60,dummy
+2023-W47,garis,Garis,235,dummy
+2023-W48,garis,Garis,260,dummy
+2023-W49,garis,Garis,320,dummy
+2023-W50,garis,Garis,379,dummy
+2023-W51,garis,Garis,172,dummy
+2023-W52,garis,Garis,50,dummy
+2024-W01,garis,Garis,66,dummy
+2024-W02,garis,Garis,129,dummy
+2024-W03,garis,Garis,132,dummy
+2024-W04,garis,Garis,22,dummy
+2024-W05,garis,Garis,53,dummy
+2024-W06,garis,Garis,30,dummy
+2024-W07,garis,Garis,55,dummy
+2024-W08,garis,Garis,55,dummy
+2024-W09,garis,Garis,137,dummy
+2024-W10,garis,Garis,118,dummy
+2024-W11,garis,Garis,75,dummy
+2024-W12,garis,Garis,162,dummy
+2024-W13,garis,Garis,157,dummy
+2024-W14,garis,Garis,97,dummy
+2024-W15,garis,Garis,0,dummy
+2024-W16,garis,Garis,259,dummy
+2024-W17,garis,Garis,106,dummy
+2024-W18,garis,Garis,98,dummy
+2024-W19,garis,Garis,123,dummy
+2024-W20,garis,Garis,193,dummy
+2024-W21,garis,Garis,120,dummy
+2024-W22,garis,Garis,293,dummy
+2024-W23,garis,Garis,314,dummy
+2024-W24,garis,Garis,80,dummy
+2024-W25,garis,Garis,40,dummy
+2024-W26,garis,Garis,120,dummy
+2024-W27,garis,Garis,282,dummy
+2024-W28,garis,Garis,219,dummy
+2024-W29,garis,Garis,181,dummy
+2024-W30,garis,Garis,195,dummy
+2024-W31,garis,Garis,281,dummy
+2024-W32,garis,Garis,189,dummy
+2024-W33,garis,Garis,235,dummy
+2024-W34,garis,Garis,145,dummy
+2024-W35,garis,Garis,65,dummy
+2024-W36,garis,Garis,62,dummy
+2024-W37,garis,Garis,326,dummy
+2024-W38,garis,Garis,82,dummy
+2024-W39,garis,Garis,345,dummy
+2024-W40,garis,Garis,415,dummy
+2024-W41,garis,Garis,85,dummy
+2024-W42,garis,Garis,157,dummy
+2024-W43,garis,Garis,210,dummy
+2024-W44,garis,Garis,274,dummy
+2024-W45,garis,Garis,108,dummy
+2024-W46,garis,Garis,155,dummy
+2024-W47,garis,Garis,252,dummy
+2024-W48,garis,Garis,172,dummy
+2024-W49,garis,Garis,149,dummy
+2024-W50,garis,Garis,87,dummy
+2024-W51,garis,Garis,449,dummy
+2024-W52,garis,Garis,67,dummy
+2025-W01,garis,Garis,110,dummy
+2025-W02,garis,Garis,129,dummy
+2025-W03,garis,Garis,10,dummy
+2025-W04,garis,Garis,112,dummy
+2025-W05,garis,Garis,325,dummy
+2025-W06,garis,Garis,109,dummy
+2025-W07,garis,Garis,278,dummy
+2025-W08,garis,Garis,100,dummy
+2025-W09,garis,Garis,179,dummy
+2025-W10,garis,Garis,157,dummy
+2025-W11,garis,Garis,89,dummy
+2025-W12,garis,Garis,80,dummy
+2025-W13,garis,Garis,100,dummy
+2025-W14,garis,Garis,197,dummy
+2025-W15,garis,Garis,193,dummy
+2025-W16,garis,Garis,167,dummy
+2025-W17,garis,Garis,61,dummy
+2025-W18,garis,Garis,202,dummy
+2025-W19,garis,Garis,248,dummy
+2025-W20,garis,Garis,202,dummy
+2025-W21,garis,Garis,100,dummy
+2025-W22,garis,Garis,40,dummy
+2025-W23,garis,Garis,180,dummy
+2025-W24,garis,Garis,383,dummy
+2025-W25,garis,Garis,140,dummy
+2025-W26,garis,Garis,181,dummy
+2025-W27,garis,Garis,110,dummy
+2025-W28,garis,Garis,208,dummy
+2025-W29,garis,Garis,139,dummy
+2025-W30,garis,Garis,318,dummy
+2025-W31,garis,Garis,109,dummy
+2025-W32,garis,Garis,138,dummy
+2025-W33,garis,Garis,362,dummy
+2025-W34,garis,Garis,81,dummy
+2025-W35,garis,Garis,268,dummy
+2025-W36,garis,Garis,185,dummy
+2025-W37,garis,Garis,269,dummy
+2025-W38,garis,Garis,353,dummy
+2025-W39,garis,Garis,323,dummy
+2025-W40,garis,Garis,124,dummy
+2025-W41,garis,Garis,55,dummy
+2025-W42,garis,Garis,110,dummy
+2025-W43,garis,Garis,96,dummy
+2025-W44,garis,Garis,99,dummy
+2025-W45,garis,Garis,65,dummy
+2025-W46,garis,Garis,267,dummy
+2025-W47,garis,Garis,75,dummy
+2025-W48,garis,Garis,25,dummy
+2025-W49,garis,Garis,300,dummy
+2025-W50,garis,Garis,376,dummy
+2025-W51,garis,Garis,304,dummy
+2025-W52,garis,Garis,65,dummy
+2026-W01,garis,Garis,49,dummy
+2026-W02,garis,Garis,237,dummy
+2026-W03,garis,Garis,93,dummy
+2026-W04,garis,Garis,517,dummy
+2026-W05,garis,Garis,20,dummy
+2026-W06,garis,Garis,389,dummy
+2026-W07,garis,Garis,0,dummy
+2026-W08,garis,Garis,288,dummy
+2026-W09,garis,Garis,110,dummy
+2026-W10,garis,Garis,144,dummy
+2026-W11,garis,Garis,262,dummy
+2026-W12,garis,Garis,93,dummy
+2026-W13,garis,Garis,66,dummy
+2026-W14,garis,Garis,42,dummy
+2026-W15,garis,Garis,160,dummy
+2026-W16,garis,Garis,260,dummy
+2026-W17,garis,Garis,181,dummy
+2026-W18,garis,Garis,60,dummy
+2026-W19,garis,Garis,88,dummy
+2026-W20,garis,Garis,130,dummy
+2026-W21,garis,Garis,190,dummy
+2026-W22,garis,Garis,301,dummy
+2023-W01,ondel,Ondel,15,dummy
+2023-W02,ondel,Ondel,90,dummy
+2023-W03,ondel,Ondel,37,dummy
+2023-W04,ondel,Ondel,51,dummy
+2023-W05,ondel,Ondel,113,dummy
+2023-W06,ondel,Ondel,80,dummy
+2023-W07,ondel,Ondel,165,dummy
+2023-W08,ondel,Ondel,150,dummy
+2023-W09,ondel,Ondel,0,dummy
+2023-W10,ondel,Ondel,137,dummy
+2023-W11,ondel,Ondel,320,dummy
+2023-W12,ondel,Ondel,126,dummy
+2023-W13,ondel,Ondel,49,dummy
+2023-W14,ondel,Ondel,42,dummy
+2023-W15,ondel,Ondel,0,dummy
+2023-W16,ondel,Ondel,70,dummy
+2023-W17,ondel,Ondel,0,dummy
+2023-W18,ondel,Ondel,127,dummy
+2023-W19,ondel,Ondel,51,dummy
+2023-W20,ondel,Ondel,20,dummy
+2023-W21,ondel,Ondel,60,dummy
+2023-W22,ondel,Ondel,247,dummy
+2023-W23,ondel,Ondel,106,dummy
+2023-W24,ondel,Ondel,195,dummy
+2023-W25,ondel,Ondel,186,dummy
+2023-W26,ondel,Ondel,88,dummy
+2023-W27,ondel,Ondel,126,dummy
+2023-W28,ondel,Ondel,126,dummy
+2023-W29,ondel,Ondel,118,dummy
+2023-W30,ondel,Ondel,174,dummy
+2023-W31,ondel,Ondel,295,dummy
+2023-W32,ondel,Ondel,28,dummy
+2023-W33,ondel,Ondel,350,dummy
+2023-W34,ondel,Ondel,20,dummy
+2023-W35,ondel,Ondel,77,dummy
+2023-W36,ondel,Ondel,65,dummy
+2023-W37,ondel,Ondel,12,dummy
+2023-W38,ondel,Ondel,360,dummy
+2023-W39,ondel,Ondel,380,dummy
+2023-W40,ondel,Ondel,210,dummy
+2023-W41,ondel,Ondel,10,dummy
+2023-W42,ondel,Ondel,90,dummy
+2023-W43,ondel,Ondel,80,dummy
+2023-W44,ondel,Ondel,104,dummy
+2023-W45,ondel,Ondel,120,dummy
+2023-W46,ondel,Ondel,182,dummy
+2023-W47,ondel,Ondel,10,dummy
+2023-W48,ondel,Ondel,128,dummy
+2023-W49,ondel,Ondel,380,dummy
+2023-W50,ondel,Ondel,86,dummy
+2023-W51,ondel,Ondel,239,dummy
+2023-W52,ondel,Ondel,259,dummy
+2024-W01,ondel,Ondel,17,dummy
+2024-W02,ondel,Ondel,77,dummy
+2024-W03,ondel,Ondel,64,dummy
+2024-W04,ondel,Ondel,39,dummy
+2024-W05,ondel,Ondel,20,dummy
+2024-W06,ondel,Ondel,80,dummy
+2024-W07,ondel,Ondel,46,dummy
+2024-W08,ondel,Ondel,208,dummy
+2024-W09,ondel,Ondel,338,dummy
+2024-W10,ondel,Ondel,75,dummy
+2024-W11,ondel,Ondel,60,dummy
+2024-W12,ondel,Ondel,230,dummy
+2024-W13,ondel,Ondel,0,dummy
+2024-W14,ondel,Ondel,20,dummy
+2024-W15,ondel,Ondel,103,dummy
+2024-W16,ondel,Ondel,27,dummy
+2024-W17,ondel,Ondel,60,dummy
+2024-W18,ondel,Ondel,30,dummy
+2024-W19,ondel,Ondel,10,dummy
+2024-W20,ondel,Ondel,109,dummy
+2024-W21,ondel,Ondel,165,dummy
+2024-W22,ondel,Ondel,0,dummy
+2024-W23,ondel,Ondel,75,dummy
+2024-W24,ondel,Ondel,0,dummy
+2024-W25,ondel,Ondel,268,dummy
+2024-W26,ondel,Ondel,219,dummy
+2024-W27,ondel,Ondel,450,dummy
+2024-W28,ondel,Ondel,152,dummy
+2024-W29,ondel,Ondel,328,dummy
+2024-W30,ondel,Ondel,344,dummy
+2024-W31,ondel,Ondel,139,dummy
+2024-W32,ondel,Ondel,360,dummy
+2024-W33,ondel,Ondel,35,dummy
+2024-W34,ondel,Ondel,131,dummy
+2024-W35,ondel,Ondel,196,dummy
+2024-W36,ondel,Ondel,199,dummy
+2024-W37,ondel,Ondel,240,dummy
+2024-W38,ondel,Ondel,165,dummy
+2024-W39,ondel,Ondel,130,dummy
+2024-W40,ondel,Ondel,298,dummy
+2024-W41,ondel,Ondel,210,dummy
+2024-W42,ondel,Ondel,9,dummy
+2024-W43,ondel,Ondel,20,dummy
+2024-W44,ondel,Ondel,287,dummy
+2024-W45,ondel,Ondel,10,dummy
+2024-W46,ondel,Ondel,60,dummy
+2024-W47,ondel,Ondel,57,dummy
+2024-W48,ondel,Ondel,115,dummy
+2024-W49,ondel,Ondel,290,dummy
+2024-W50,ondel,Ondel,117,dummy
+2024-W51,ondel,Ondel,120,dummy
+2024-W52,ondel,Ondel,227,dummy
+2025-W01,ondel,Ondel,104,dummy
+2025-W02,ondel,Ondel,88,dummy
+2025-W03,ondel,Ondel,227,dummy
+2025-W04,ondel,Ondel,143,dummy
+2025-W05,ondel,Ondel,125,dummy
+2025-W06,ondel,Ondel,109,dummy
+2025-W07,ondel,Ondel,110,dummy
+2025-W08,ondel,Ondel,30,dummy
+2025-W09,ondel,Ondel,70,dummy
+2025-W10,ondel,Ondel,230,dummy
+2025-W11,ondel,Ondel,429,dummy
+2025-W12,ondel,Ondel,25,dummy
+2025-W13,ondel,Ondel,65,dummy
+2025-W14,ondel,Ondel,193,dummy
+2025-W15,ondel,Ondel,297,dummy
+2025-W16,ondel,Ondel,110,dummy
+2025-W17,ondel,Ondel,190,dummy
+2025-W18,ondel,Ondel,70,dummy
+2025-W19,ondel,Ondel,155,dummy
+2025-W20,ondel,Ondel,235,dummy
+2025-W21,ondel,Ondel,95,dummy
+2025-W22,ondel,Ondel,160,dummy
+2025-W23,ondel,Ondel,190,dummy
+2025-W24,ondel,Ondel,0,dummy
+2025-W25,ondel,Ondel,96,dummy
+2025-W26,ondel,Ondel,66,dummy
+2025-W27,ondel,Ondel,385,dummy
+2025-W28,ondel,Ondel,39,dummy
+2025-W29,ondel,Ondel,211,dummy
+2025-W30,ondel,Ondel,193,dummy
+2025-W31,ondel,Ondel,266,dummy
+2025-W32,ondel,Ondel,92,dummy
+2025-W33,ondel,Ondel,137,dummy
+2025-W34,ondel,Ondel,147,dummy
+2025-W35,ondel,Ondel,142,dummy
+2025-W36,ondel,Ondel,80,dummy
+2025-W37,ondel,Ondel,220,dummy
+2025-W38,ondel,Ondel,264,dummy
+2025-W39,ondel,Ondel,315,dummy
+2025-W40,ondel,Ondel,151,dummy
+2025-W41,ondel,Ondel,130,dummy
+2025-W42,ondel,Ondel,42,dummy
+2025-W43,ondel,Ondel,212,dummy
+2025-W44,ondel,Ondel,319,dummy
+2025-W45,ondel,Ondel,117,dummy
+2025-W46,ondel,Ondel,186,dummy
+2025-W47,ondel,Ondel,97,dummy
+2025-W48,ondel,Ondel,50,dummy
+2025-W49,ondel,Ondel,319,dummy
+2025-W50,ondel,Ondel,344,dummy
+2025-W51,ondel,Ondel,187,dummy
+2025-W52,ondel,Ondel,120,dummy
+2026-W01,ondel,Ondel,378,dummy
+2026-W02,ondel,Ondel,166,dummy
+2026-W03,ondel,Ondel,200,dummy
+2026-W04,ondel,Ondel,102,dummy
+2026-W05,ondel,Ondel,120,dummy
+2026-W06,ondel,Ondel,65,dummy
+2026-W07,ondel,Ondel,148,dummy
+2026-W08,ondel,Ondel,390,dummy
+2026-W09,ondel,Ondel,9,dummy
+2026-W10,ondel,Ondel,308,dummy
+2026-W11,ondel,Ondel,68,dummy
+2026-W12,ondel,Ondel,71,dummy
+2026-W13,ondel,Ondel,180,dummy
+2026-W14,ondel,Ondel,130,dummy
+2026-W15,ondel,Ondel,20,dummy
+2026-W16,ondel,Ondel,250,dummy
+2026-W17,ondel,Ondel,182,dummy
+2026-W18,ondel,Ondel,128,dummy
+2026-W19,ondel,Ondel,230,dummy
+2026-W20,ondel,Ondel,135,dummy
+2026-W21,ondel,Ondel,168,dummy
+2026-W22,ondel,Ondel,215,dummy
+2023-W01,garis-besar,Garis Besar,20,dummy
+2023-W02,garis-besar,Garis Besar,80,dummy
+2023-W03,garis-besar,Garis Besar,110,dummy
+2023-W04,garis-besar,Garis Besar,17,dummy
+2023-W05,garis-besar,Garis Besar,138,dummy
+2023-W06,garis-besar,Garis Besar,78,dummy
+2023-W07,garis-besar,Garis Besar,140,dummy
+2023-W08,garis-besar,Garis Besar,0,dummy
+2023-W09,garis-besar,Garis Besar,80,dummy
+2023-W10,garis-besar,Garis Besar,120,dummy
+2023-W11,garis-besar,Garis Besar,35,dummy
+2023-W12,garis-besar,Garis Besar,170,dummy
+2023-W13,garis-besar,Garis Besar,0,dummy
+2023-W14,garis-besar,Garis Besar,100,dummy
+2023-W15,garis-besar,Garis Besar,79,dummy
+2023-W16,garis-besar,Garis Besar,50,dummy
+2023-W17,garis-besar,Garis Besar,0,dummy
+2023-W18,garis-besar,Garis Besar,27,dummy
+2023-W19,garis-besar,Garis Besar,58,dummy
+2023-W20,garis-besar,Garis Besar,255,dummy
+2023-W21,garis-besar,Garis Besar,128,dummy
+2023-W22,garis-besar,Garis Besar,130,dummy
+2023-W23,garis-besar,Garis Besar,35,dummy
+2023-W24,garis-besar,Garis Besar,65,dummy
+2023-W25,garis-besar,Garis Besar,144,dummy
+2023-W26,garis-besar,Garis Besar,307,dummy
+2023-W27,garis-besar,Garis Besar,130,dummy
+2023-W28,garis-besar,Garis Besar,50,dummy
+2023-W29,garis-besar,Garis Besar,190,dummy
+2023-W30,garis-besar,Garis Besar,313,dummy
+2023-W31,garis-besar,Garis Besar,273,dummy
+2023-W32,garis-besar,Garis Besar,220,dummy
+2023-W33,garis-besar,Garis Besar,19,dummy
+2023-W34,garis-besar,Garis Besar,199,dummy
+2023-W35,garis-besar,Garis Besar,183,dummy
+2023-W36,garis-besar,Garis Besar,10,dummy
+2023-W37,garis-besar,Garis Besar,100,dummy
+2023-W38,garis-besar,Garis Besar,37,dummy
+2023-W39,garis-besar,Garis Besar,247,dummy
+2023-W40,garis-besar,Garis Besar,320,dummy
+2023-W41,garis-besar,Garis Besar,128,dummy
+2023-W42,garis-besar,Garis Besar,215,dummy
+2023-W43,garis-besar,Garis Besar,125,dummy
+2023-W44,garis-besar,Garis Besar,0,dummy
+2023-W45,garis-besar,Garis Besar,186,dummy
+2023-W46,garis-besar,Garis Besar,298,dummy
+2023-W47,garis-besar,Garis Besar,25,dummy
+2023-W48,garis-besar,Garis Besar,110,dummy
+2023-W49,garis-besar,Garis Besar,83,dummy
+2023-W50,garis-besar,Garis Besar,158,dummy
+2023-W51,garis-besar,Garis Besar,205,dummy
+2023-W52,garis-besar,Garis Besar,155,dummy
+2024-W01,garis-besar,Garis Besar,148,dummy
+2024-W02,garis-besar,Garis Besar,220,dummy
+2024-W03,garis-besar,Garis Besar,89,dummy
+2024-W04,garis-besar,Garis Besar,30,dummy
+2024-W05,garis-besar,Garis Besar,0,dummy
+2024-W06,garis-besar,Garis Besar,78,dummy
+2024-W07,garis-besar,Garis Besar,66,dummy
+2024-W08,garis-besar,Garis Besar,88,dummy
+2024-W09,garis-besar,Garis Besar,193,dummy
+2024-W10,garis-besar,Garis Besar,54,dummy
+2024-W11,garis-besar,Garis Besar,60,dummy
+2024-W12,garis-besar,Garis Besar,100,dummy
+2024-W13,garis-besar,Garis Besar,336,dummy
+2024-W14,garis-besar,Garis Besar,50,dummy
+2024-W15,garis-besar,Garis Besar,105,dummy
+2024-W16,garis-besar,Garis Besar,40,dummy
+2024-W17,garis-besar,Garis Besar,180,dummy
+2024-W18,garis-besar,Garis Besar,110,dummy
+2024-W19,garis-besar,Garis Besar,40,dummy
+2024-W20,garis-besar,Garis Besar,176,dummy
+2024-W21,garis-besar,Garis Besar,207,dummy
+2024-W22,garis-besar,Garis Besar,32,dummy
+2024-W23,garis-besar,Garis Besar,22,dummy
+2024-W24,garis-besar,Garis Besar,30,dummy
+2024-W25,garis-besar,Garis Besar,237,dummy
+2024-W26,garis-besar,Garis Besar,70,dummy
+2024-W27,garis-besar,Garis Besar,75,dummy
+2024-W28,garis-besar,Garis Besar,90,dummy
+2024-W29,garis-besar,Garis Besar,90,dummy
+2024-W30,garis-besar,Garis Besar,260,dummy
+2024-W31,garis-besar,Garis Besar,65,dummy
+2024-W32,garis-besar,Garis Besar,90,dummy
+2024-W33,garis-besar,Garis Besar,94,dummy
+2024-W34,garis-besar,Garis Besar,78,dummy
+2024-W35,garis-besar,Garis Besar,50,dummy
+2024-W36,garis-besar,Garis Besar,130,dummy
+2024-W37,garis-besar,Garis Besar,181,dummy
+2024-W38,garis-besar,Garis Besar,90,dummy
+2024-W39,garis-besar,Garis Besar,200,dummy
+2024-W40,garis-besar,Garis Besar,344,dummy
+2024-W41,garis-besar,Garis Besar,136,dummy
+2024-W42,garis-besar,Garis Besar,16,dummy
+2024-W43,garis-besar,Garis Besar,122,dummy
+2024-W44,garis-besar,Garis Besar,89,dummy
+2024-W45,garis-besar,Garis Besar,40,dummy
+2024-W46,garis-besar,Garis Besar,68,dummy
+2024-W47,garis-besar,Garis Besar,140,dummy
+2024-W48,garis-besar,Garis Besar,230,dummy
+2024-W49,garis-besar,Garis Besar,256,dummy
+2024-W50,garis-besar,Garis Besar,149,dummy
+2024-W51,garis-besar,Garis Besar,120,dummy
+2024-W52,garis-besar,Garis Besar,90,dummy
+2025-W01,garis-besar,Garis Besar,149,dummy
+2025-W02,garis-besar,Garis Besar,245,dummy
+2025-W03,garis-besar,Garis Besar,294,dummy
+2025-W04,garis-besar,Garis Besar,40,dummy
+2025-W05,garis-besar,Garis Besar,55,dummy
+2025-W06,garis-besar,Garis Besar,170,dummy
+2025-W07,garis-besar,Garis Besar,125,dummy
+2025-W08,garis-besar,Garis Besar,0,dummy
+2025-W09,garis-besar,Garis Besar,118,dummy
+2025-W10,garis-besar,Garis Besar,149,dummy
+2025-W11,garis-besar,Garis Besar,0,dummy
+2025-W12,garis-besar,Garis Besar,70,dummy
+2025-W13,garis-besar,Garis Besar,223,dummy
+2025-W14,garis-besar,Garis Besar,110,dummy
+2025-W15,garis-besar,Garis Besar,130,dummy
+2025-W16,garis-besar,Garis Besar,82,dummy
+2025-W17,garis-besar,Garis Besar,85,dummy
+2025-W18,garis-besar,Garis Besar,89,dummy
+2025-W19,garis-besar,Garis Besar,55,dummy
+2025-W20,garis-besar,Garis Besar,115,dummy
+2025-W21,garis-besar,Garis Besar,117,dummy
+2025-W22,garis-besar,Garis Besar,140,dummy
+2025-W23,garis-besar,Garis Besar,10,dummy
+2025-W24,garis-besar,Garis Besar,160,dummy
+2025-W25,garis-besar,Garis Besar,223,dummy
+2025-W26,garis-besar,Garis Besar,30,dummy
+2025-W27,garis-besar,Garis Besar,155,dummy
+2025-W28,garis-besar,Garis Besar,205,dummy
+2025-W29,garis-besar,Garis Besar,187,dummy
+2025-W30,garis-besar,Garis Besar,385,dummy
+2025-W31,garis-besar,Garis Besar,98,dummy
+2025-W32,garis-besar,Garis Besar,309,dummy
+2025-W33,garis-besar,Garis Besar,218,dummy
+2025-W34,garis-besar,Garis Besar,225,dummy
+2025-W35,garis-besar,Garis Besar,85,dummy
+2025-W36,garis-besar,Garis Besar,180,dummy
+2025-W37,garis-besar,Garis Besar,452,dummy
+2025-W38,garis-besar,Garis Besar,351,dummy
+2025-W39,garis-besar,Garis Besar,330,dummy
+2025-W40,garis-besar,Garis Besar,62,dummy
+2025-W41,garis-besar,Garis Besar,372,dummy
+2025-W42,garis-besar,Garis Besar,150,dummy
+2025-W43,garis-besar,Garis Besar,323,dummy
+2025-W44,garis-besar,Garis Besar,81,dummy
+2025-W45,garis-besar,Garis Besar,20,dummy
+2025-W46,garis-besar,Garis Besar,149,dummy
+2025-W47,garis-besar,Garis Besar,100,dummy
+2025-W48,garis-besar,Garis Besar,95,dummy
+2025-W49,garis-besar,Garis Besar,172,dummy
+2025-W50,garis-besar,Garis Besar,219,dummy
+2025-W51,garis-besar,Garis Besar,59,dummy
+2025-W52,garis-besar,Garis Besar,133,dummy
+2026-W01,garis-besar,Garis Besar,173,dummy
+2026-W02,garis-besar,Garis Besar,40,dummy
+2026-W03,garis-besar,Garis Besar,283,dummy
+2026-W04,garis-besar,Garis Besar,125,dummy
+2026-W05,garis-besar,Garis Besar,120,dummy
+2026-W06,garis-besar,Garis Besar,58,dummy
+2026-W07,garis-besar,Garis Besar,47,dummy
+2026-W08,garis-besar,Garis Besar,57,dummy
+2026-W09,garis-besar,Garis Besar,200,dummy
+2026-W10,garis-besar,Garis Besar,56,dummy
+2026-W11,garis-besar,Garis Besar,138,dummy
+2026-W12,garis-besar,Garis Besar,10,dummy
+2026-W13,garis-besar,Garis Besar,150,dummy
+2026-W14,garis-besar,Garis Besar,208,dummy
+2026-W15,garis-besar,Garis Besar,136,dummy
+2026-W16,garis-besar,Garis Besar,80,dummy
+2026-W17,garis-besar,Garis Besar,139,dummy
+2026-W18,garis-besar,Garis Besar,275,dummy
+2026-W19,garis-besar,Garis Besar,63,dummy
+2026-W20,garis-besar,Garis Besar,56,dummy
+2026-W21,garis-besar,Garis Besar,35,dummy
+2026-W22,garis-besar,Garis Besar,176,dummy
+2023-W01,truntum-kotak,Truntum Kotak,102,dummy
+2023-W02,truntum-kotak,Truntum Kotak,0,dummy
+2023-W03,truntum-kotak,Truntum Kotak,20,dummy
+2023-W04,truntum-kotak,Truntum Kotak,228,dummy
+2023-W05,truntum-kotak,Truntum Kotak,79,dummy
+2023-W06,truntum-kotak,Truntum Kotak,107,dummy
+2023-W07,truntum-kotak,Truntum Kotak,9,dummy
+2023-W08,truntum-kotak,Truntum Kotak,0,dummy
+2023-W09,truntum-kotak,Truntum Kotak,60,dummy
+2023-W10,truntum-kotak,Truntum Kotak,90,dummy
+2023-W11,truntum-kotak,Truntum Kotak,0,dummy
+2023-W12,truntum-kotak,Truntum Kotak,158,dummy
+2023-W13,truntum-kotak,Truntum Kotak,50,dummy
+2023-W14,truntum-kotak,Truntum Kotak,80,dummy
+2023-W15,truntum-kotak,Truntum Kotak,0,dummy
+2023-W16,truntum-kotak,Truntum Kotak,169,dummy
+2023-W17,truntum-kotak,Truntum Kotak,85,dummy
+2023-W18,truntum-kotak,Truntum Kotak,2,dummy
+2023-W19,truntum-kotak,Truntum Kotak,140,dummy
+2023-W20,truntum-kotak,Truntum Kotak,50,dummy
+2023-W21,truntum-kotak,Truntum Kotak,30,dummy
+2023-W22,truntum-kotak,Truntum Kotak,32,dummy
+2023-W23,truntum-kotak,Truntum Kotak,20,dummy
+2023-W24,truntum-kotak,Truntum Kotak,10,dummy
+2023-W25,truntum-kotak,Truntum Kotak,60,dummy
+2023-W26,truntum-kotak,Truntum Kotak,120,dummy
+2023-W27,truntum-kotak,Truntum Kotak,220,dummy
+2023-W28,truntum-kotak,Truntum Kotak,109,dummy
+2023-W29,truntum-kotak,Truntum Kotak,20,dummy
+2023-W30,truntum-kotak,Truntum Kotak,95,dummy
+2023-W31,truntum-kotak,Truntum Kotak,210,dummy
+2023-W32,truntum-kotak,Truntum Kotak,148,dummy
+2023-W33,truntum-kotak,Truntum Kotak,210,dummy
+2023-W34,truntum-kotak,Truntum Kotak,160,dummy
+2023-W35,truntum-kotak,Truntum Kotak,139,dummy
+2023-W36,truntum-kotak,Truntum Kotak,138,dummy
+2023-W37,truntum-kotak,Truntum Kotak,292,dummy
+2023-W38,truntum-kotak,Truntum Kotak,20,dummy
+2023-W39,truntum-kotak,Truntum Kotak,134,dummy
+2023-W40,truntum-kotak,Truntum Kotak,27,dummy
+2023-W41,truntum-kotak,Truntum Kotak,20,dummy
+2023-W42,truntum-kotak,Truntum Kotak,320,dummy
+2023-W43,truntum-kotak,Truntum Kotak,30,dummy
+2023-W44,truntum-kotak,Truntum Kotak,48,dummy
+2023-W45,truntum-kotak,Truntum Kotak,209,dummy
+2023-W46,truntum-kotak,Truntum Kotak,40,dummy
+2023-W47,truntum-kotak,Truntum Kotak,6,dummy
+2023-W48,truntum-kotak,Truntum Kotak,169,dummy
+2023-W49,truntum-kotak,Truntum Kotak,232,dummy
+2023-W50,truntum-kotak,Truntum Kotak,140,dummy
+2023-W51,truntum-kotak,Truntum Kotak,29,dummy
+2023-W52,truntum-kotak,Truntum Kotak,70,dummy
+2024-W01,truntum-kotak,Truntum Kotak,65,dummy
+2024-W02,truntum-kotak,Truntum Kotak,120,dummy
+2024-W03,truntum-kotak,Truntum Kotak,68,dummy
+2024-W04,truntum-kotak,Truntum Kotak,47,dummy
+2024-W05,truntum-kotak,Truntum Kotak,129,dummy
+2024-W06,truntum-kotak,Truntum Kotak,10,dummy
+2024-W07,truntum-kotak,Truntum Kotak,225,dummy
+2024-W08,truntum-kotak,Truntum Kotak,35,dummy
+2024-W09,truntum-kotak,Truntum Kotak,50,dummy
+2024-W10,truntum-kotak,Truntum Kotak,100,dummy
+2024-W11,truntum-kotak,Truntum Kotak,100,dummy
+2024-W12,truntum-kotak,Truntum Kotak,109,dummy
+2024-W13,truntum-kotak,Truntum Kotak,100,dummy
+2024-W14,truntum-kotak,Truntum Kotak,120,dummy
+2024-W15,truntum-kotak,Truntum Kotak,59,dummy
+2024-W16,truntum-kotak,Truntum Kotak,20,dummy
+2024-W17,truntum-kotak,Truntum Kotak,82,dummy
+2024-W18,truntum-kotak,Truntum Kotak,366,dummy
+2024-W19,truntum-kotak,Truntum Kotak,20,dummy
+2024-W20,truntum-kotak,Truntum Kotak,120,dummy
+2024-W21,truntum-kotak,Truntum Kotak,0,dummy
+2024-W22,truntum-kotak,Truntum Kotak,102,dummy
+2024-W23,truntum-kotak,Truntum Kotak,20,dummy
+2024-W24,truntum-kotak,Truntum Kotak,113,dummy
+2024-W25,truntum-kotak,Truntum Kotak,140,dummy
+2024-W26,truntum-kotak,Truntum Kotak,149,dummy
+2024-W27,truntum-kotak,Truntum Kotak,220,dummy
+2024-W28,truntum-kotak,Truntum Kotak,54,dummy
+2024-W29,truntum-kotak,Truntum Kotak,219,dummy
+2024-W30,truntum-kotak,Truntum Kotak,104,dummy
+2024-W31,truntum-kotak,Truntum Kotak,159,dummy
+2024-W32,truntum-kotak,Truntum Kotak,22,dummy
+2024-W33,truntum-kotak,Truntum Kotak,206,dummy
+2024-W34,truntum-kotak,Truntum Kotak,6,dummy
+2024-W35,truntum-kotak,Truntum Kotak,60,dummy
+2024-W36,truntum-kotak,Truntum Kotak,61,dummy
+2024-W37,truntum-kotak,Truntum Kotak,154,dummy
+2024-W38,truntum-kotak,Truntum Kotak,62,dummy
+2024-W39,truntum-kotak,Truntum Kotak,150,dummy
+2024-W40,truntum-kotak,Truntum Kotak,105,dummy
+2024-W41,truntum-kotak,Truntum Kotak,9,dummy
+2024-W42,truntum-kotak,Truntum Kotak,28,dummy
+2024-W43,truntum-kotak,Truntum Kotak,71,dummy
+2024-W44,truntum-kotak,Truntum Kotak,100,dummy
+2024-W45,truntum-kotak,Truntum Kotak,138,dummy
+2024-W46,truntum-kotak,Truntum Kotak,130,dummy
+2024-W47,truntum-kotak,Truntum Kotak,96,dummy
+2024-W48,truntum-kotak,Truntum Kotak,176,dummy
+2024-W49,truntum-kotak,Truntum Kotak,91,dummy
+2024-W50,truntum-kotak,Truntum Kotak,130,dummy
+2024-W51,truntum-kotak,Truntum Kotak,68,dummy
+2024-W52,truntum-kotak,Truntum Kotak,110,dummy
+2025-W01,truntum-kotak,Truntum Kotak,89,dummy
+2025-W02,truntum-kotak,Truntum Kotak,20,dummy
+2025-W03,truntum-kotak,Truntum Kotak,308,dummy
+2025-W04,truntum-kotak,Truntum Kotak,100,dummy
+2025-W05,truntum-kotak,Truntum Kotak,54,dummy
+2025-W06,truntum-kotak,Truntum Kotak,51,dummy
+2025-W07,truntum-kotak,Truntum Kotak,20,dummy
+2025-W08,truntum-kotak,Truntum Kotak,87,dummy
+2025-W09,truntum-kotak,Truntum Kotak,80,dummy
+2025-W10,truntum-kotak,Truntum Kotak,85,dummy
+2025-W11,truntum-kotak,Truntum Kotak,20,dummy
+2025-W12,truntum-kotak,Truntum Kotak,138,dummy
+2025-W13,truntum-kotak,Truntum Kotak,35,dummy
+2025-W14,truntum-kotak,Truntum Kotak,50,dummy
+2025-W15,truntum-kotak,Truntum Kotak,190,dummy
+2025-W16,truntum-kotak,Truntum Kotak,30,dummy
+2025-W17,truntum-kotak,Truntum Kotak,180,dummy
+2025-W18,truntum-kotak,Truntum Kotak,139,dummy
+2025-W19,truntum-kotak,Truntum Kotak,303,dummy
+2025-W20,truntum-kotak,Truntum Kotak,178,dummy
+2025-W21,truntum-kotak,Truntum Kotak,60,dummy
+2025-W22,truntum-kotak,Truntum Kotak,262,dummy
+2025-W23,truntum-kotak,Truntum Kotak,122,dummy
+2025-W24,truntum-kotak,Truntum Kotak,52,dummy
+2025-W25,truntum-kotak,Truntum Kotak,52,dummy
+2025-W26,truntum-kotak,Truntum Kotak,130,dummy
+2025-W27,truntum-kotak,Truntum Kotak,39,dummy
+2025-W28,truntum-kotak,Truntum Kotak,192,dummy
+2025-W29,truntum-kotak,Truntum Kotak,242,dummy
+2025-W30,truntum-kotak,Truntum Kotak,6,dummy
+2025-W31,truntum-kotak,Truntum Kotak,110,dummy
+2025-W32,truntum-kotak,Truntum Kotak,18,dummy
+2025-W33,truntum-kotak,Truntum Kotak,215,dummy
+2025-W34,truntum-kotak,Truntum Kotak,35,dummy
+2025-W35,truntum-kotak,Truntum Kotak,300,dummy
+2025-W36,truntum-kotak,Truntum Kotak,219,dummy
+2025-W37,truntum-kotak,Truntum Kotak,419,dummy
+2025-W38,truntum-kotak,Truntum Kotak,367,dummy
+2025-W39,truntum-kotak,Truntum Kotak,401,dummy
+2025-W40,truntum-kotak,Truntum Kotak,40,dummy
+2025-W41,truntum-kotak,Truntum Kotak,156,dummy
+2025-W42,truntum-kotak,Truntum Kotak,109,dummy
+2025-W43,truntum-kotak,Truntum Kotak,75,dummy
+2025-W44,truntum-kotak,Truntum Kotak,58,dummy
+2025-W45,truntum-kotak,Truntum Kotak,427,dummy
+2025-W46,truntum-kotak,Truntum Kotak,120,dummy
+2025-W47,truntum-kotak,Truntum Kotak,0,dummy
+2025-W48,truntum-kotak,Truntum Kotak,177,dummy
+2025-W49,truntum-kotak,Truntum Kotak,208,dummy
+2025-W50,truntum-kotak,Truntum Kotak,287,dummy
+2025-W51,truntum-kotak,Truntum Kotak,126,dummy
+2025-W52,truntum-kotak,Truntum Kotak,70,dummy
+2026-W01,truntum-kotak,Truntum Kotak,100,dummy
+2026-W02,truntum-kotak,Truntum Kotak,80,dummy
+2026-W03,truntum-kotak,Truntum Kotak,160,dummy
+2026-W04,truntum-kotak,Truntum Kotak,120,dummy
+2026-W05,truntum-kotak,Truntum Kotak,120,dummy
+2026-W06,truntum-kotak,Truntum Kotak,172,dummy
+2026-W07,truntum-kotak,Truntum Kotak,230,dummy
+2026-W08,truntum-kotak,Truntum Kotak,197,dummy
+2026-W09,truntum-kotak,Truntum Kotak,20,dummy
+2026-W10,truntum-kotak,Truntum Kotak,88,dummy
+2026-W11,truntum-kotak,Truntum Kotak,138,dummy
+2026-W12,truntum-kotak,Truntum Kotak,88,dummy
+2026-W13,truntum-kotak,Truntum Kotak,150,dummy
+2026-W14,truntum-kotak,Truntum Kotak,59,dummy
+2026-W15,truntum-kotak,Truntum Kotak,130,dummy
+2026-W16,truntum-kotak,Truntum Kotak,16,dummy
+2026-W17,truntum-kotak,Truntum Kotak,85,dummy
+2026-W18,truntum-kotak,Truntum Kotak,114,dummy
+2026-W19,truntum-kotak,Truntum Kotak,134,dummy
+2026-W20,truntum-kotak,Truntum Kotak,100,dummy
+2026-W21,truntum-kotak,Truntum Kotak,114,dummy
+2026-W22,truntum-kotak,Truntum Kotak,114,dummy
+2023-W01,garis-titik,Garis Titik,40,dummy
+2023-W02,garis-titik,Garis Titik,66,dummy
+2023-W03,garis-titik,Garis Titik,50,dummy
+2023-W04,garis-titik,Garis Titik,40,dummy
+2023-W05,garis-titik,Garis Titik,180,dummy
+2023-W06,garis-titik,Garis Titik,145,dummy
+2023-W07,garis-titik,Garis Titik,79,dummy
+2023-W08,garis-titik,Garis Titik,10,dummy
+2023-W09,garis-titik,Garis Titik,68,dummy
+2023-W10,garis-titik,Garis Titik,270,dummy
+2023-W11,garis-titik,Garis Titik,55,dummy
+2023-W12,garis-titik,Garis Titik,70,dummy
+2023-W13,garis-titik,Garis Titik,68,dummy
+2023-W14,garis-titik,Garis Titik,71,dummy
+2023-W15,garis-titik,Garis Titik,170,dummy
+2023-W16,garis-titik,Garis Titik,116,dummy
+2023-W17,garis-titik,Garis Titik,70,dummy
+2023-W18,garis-titik,Garis Titik,100,dummy
+2023-W19,garis-titik,Garis Titik,116,dummy
+2023-W20,garis-titik,Garis Titik,128,dummy
+2023-W21,garis-titik,Garis Titik,89,dummy
+2023-W22,garis-titik,Garis Titik,88,dummy
+2023-W23,garis-titik,Garis Titik,110,dummy
+2023-W24,garis-titik,Garis Titik,20,dummy
+2023-W25,garis-titik,Garis Titik,113,dummy
+2023-W26,garis-titik,Garis Titik,80,dummy
+2023-W27,garis-titik,Garis Titik,375,dummy
+2023-W28,garis-titik,Garis Titik,100,dummy
+2023-W29,garis-titik,Garis Titik,140,dummy
+2023-W30,garis-titik,Garis Titik,140,dummy
+2023-W31,garis-titik,Garis Titik,120,dummy
+2023-W32,garis-titik,Garis Titik,88,dummy
+2023-W33,garis-titik,Garis Titik,132,dummy
+2023-W34,garis-titik,Garis Titik,248,dummy
+2023-W35,garis-titik,Garis Titik,203,dummy
+2023-W36,garis-titik,Garis Titik,31,dummy
+2023-W37,garis-titik,Garis Titik,297,dummy
+2023-W38,garis-titik,Garis Titik,129,dummy
+2023-W39,garis-titik,Garis Titik,85,dummy
+2023-W40,garis-titik,Garis Titik,423,dummy
+2023-W41,garis-titik,Garis Titik,160,dummy
+2023-W42,garis-titik,Garis Titik,301,dummy
+2023-W43,garis-titik,Garis Titik,183,dummy
+2023-W44,garis-titik,Garis Titik,100,dummy
+2023-W45,garis-titik,Garis Titik,20,dummy
+2023-W46,garis-titik,Garis Titik,217,dummy
+2023-W47,garis-titik,Garis Titik,120,dummy
+2023-W48,garis-titik,Garis Titik,168,dummy
+2023-W49,garis-titik,Garis Titik,160,dummy
+2023-W50,garis-titik,Garis Titik,139,dummy
+2023-W51,garis-titik,Garis Titik,240,dummy
+2023-W52,garis-titik,Garis Titik,125,dummy
+2024-W01,garis-titik,Garis Titik,100,dummy
+2024-W02,garis-titik,Garis Titik,130,dummy
+2024-W03,garis-titik,Garis Titik,30,dummy
+2024-W04,garis-titik,Garis Titik,2,dummy
+2024-W05,garis-titik,Garis Titik,0,dummy
+2024-W06,garis-titik,Garis Titik,78,dummy
+2024-W07,garis-titik,Garis Titik,40,dummy
+2024-W08,garis-titik,Garis Titik,70,dummy
+2024-W09,garis-titik,Garis Titik,0,dummy
+2024-W10,garis-titik,Garis Titik,100,dummy
+2024-W11,garis-titik,Garis Titik,8,dummy
+2024-W12,garis-titik,Garis Titik,60,dummy
+2024-W13,garis-titik,Garis Titik,28,dummy
+2024-W14,garis-titik,Garis Titik,155,dummy
+2024-W15,garis-titik,Garis Titik,129,dummy
+2024-W16,garis-titik,Garis Titik,15,dummy
+2024-W17,garis-titik,Garis Titik,42,dummy
+2024-W18,garis-titik,Garis Titik,48,dummy
+2024-W19,garis-titik,Garis Titik,20,dummy
+2024-W20,garis-titik,Garis Titik,31,dummy
+2024-W21,garis-titik,Garis Titik,26,dummy
+2024-W22,garis-titik,Garis Titik,160,dummy
+2024-W23,garis-titik,Garis Titik,110,dummy
+2024-W24,garis-titik,Garis Titik,20,dummy
+2024-W25,garis-titik,Garis Titik,50,dummy
+2024-W26,garis-titik,Garis Titik,147,dummy
+2024-W27,garis-titik,Garis Titik,84,dummy
+2024-W28,garis-titik,Garis Titik,20,dummy
+2024-W29,garis-titik,Garis Titik,198,dummy
+2024-W30,garis-titik,Garis Titik,90,dummy
+2024-W31,garis-titik,Garis Titik,22,dummy
+2024-W32,garis-titik,Garis Titik,40,dummy
+2024-W33,garis-titik,Garis Titik,80,dummy
+2024-W34,garis-titik,Garis Titik,59,dummy
+2024-W35,garis-titik,Garis Titik,105,dummy
+2024-W36,garis-titik,Garis Titik,15,dummy
+2024-W37,garis-titik,Garis Titik,142,dummy
+2024-W38,garis-titik,Garis Titik,190,dummy
+2024-W39,garis-titik,Garis Titik,170,dummy
+2024-W40,garis-titik,Garis Titik,198,dummy
+2024-W41,garis-titik,Garis Titik,253,dummy
+2024-W42,garis-titik,Garis Titik,165,dummy
+2024-W43,garis-titik,Garis Titik,82,dummy
+2024-W44,garis-titik,Garis Titik,6,dummy
+2024-W45,garis-titik,Garis Titik,208,dummy
+2024-W46,garis-titik,Garis Titik,234,dummy
+2024-W47,garis-titik,Garis Titik,63,dummy
+2024-W48,garis-titik,Garis Titik,334,dummy
+2024-W49,garis-titik,Garis Titik,39,dummy
+2024-W50,garis-titik,Garis Titik,42,dummy
+2024-W51,garis-titik,Garis Titik,50,dummy
+2024-W52,garis-titik,Garis Titik,67,dummy
+2025-W01,garis-titik,Garis Titik,350,dummy
+2025-W02,garis-titik,Garis Titik,10,dummy
+2025-W03,garis-titik,Garis Titik,210,dummy
+2025-W04,garis-titik,Garis Titik,145,dummy
+2025-W05,garis-titik,Garis Titik,16,dummy
+2025-W06,garis-titik,Garis Titik,100,dummy
+2025-W07,garis-titik,Garis Titik,170,dummy
+2025-W08,garis-titik,Garis Titik,123,dummy
+2025-W09,garis-titik,Garis Titik,0,dummy
+2025-W10,garis-titik,Garis Titik,20,dummy
+2025-W11,garis-titik,Garis Titik,125,dummy
+2025-W12,garis-titik,Garis Titik,0,dummy
+2025-W13,garis-titik,Garis Titik,200,dummy
+2025-W14,garis-titik,Garis Titik,170,dummy
+2025-W15,garis-titik,Garis Titik,94,dummy
+2025-W16,garis-titik,Garis Titik,54,dummy
+2025-W17,garis-titik,Garis Titik,91,dummy
+2025-W18,garis-titik,Garis Titik,50,dummy
+2025-W19,garis-titik,Garis Titik,177,dummy
+2025-W20,garis-titik,Garis Titik,75,dummy
+2025-W21,garis-titik,Garis Titik,0,dummy
+2025-W22,garis-titik,Garis Titik,120,dummy
+2025-W23,garis-titik,Garis Titik,10,dummy
+2025-W24,garis-titik,Garis Titik,85,dummy
+2025-W25,garis-titik,Garis Titik,9,dummy
+2025-W26,garis-titik,Garis Titik,221,dummy
+2025-W27,garis-titik,Garis Titik,318,dummy
+2025-W28,garis-titik,Garis Titik,95,dummy
+2025-W29,garis-titik,Garis Titik,107,dummy
+2025-W30,garis-titik,Garis Titik,104,dummy
+2025-W31,garis-titik,Garis Titik,275,dummy
+2025-W32,garis-titik,Garis Titik,52,dummy
+2025-W33,garis-titik,Garis Titik,160,dummy
+2025-W34,garis-titik,Garis Titik,57,dummy
+2025-W35,garis-titik,Garis Titik,62,dummy
+2025-W36,garis-titik,Garis Titik,70,dummy
+2025-W37,garis-titik,Garis Titik,189,dummy
+2025-W38,garis-titik,Garis Titik,86,dummy
+2025-W39,garis-titik,Garis Titik,80,dummy
+2025-W40,garis-titik,Garis Titik,39,dummy
+2025-W41,garis-titik,Garis Titik,120,dummy
+2025-W42,garis-titik,Garis Titik,140,dummy
+2025-W43,garis-titik,Garis Titik,30,dummy
+2025-W44,garis-titik,Garis Titik,40,dummy
+2025-W45,garis-titik,Garis Titik,179,dummy
+2025-W46,garis-titik,Garis Titik,90,dummy
+2025-W47,garis-titik,Garis Titik,270,dummy
+2025-W48,garis-titik,Garis Titik,82,dummy
+2025-W49,garis-titik,Garis Titik,297,dummy
+2025-W50,garis-titik,Garis Titik,64,dummy
+2025-W51,garis-titik,Garis Titik,234,dummy
+2025-W52,garis-titik,Garis Titik,53,dummy
+2026-W01,garis-titik,Garis Titik,90,dummy
+2026-W02,garis-titik,Garis Titik,30,dummy
+2026-W03,garis-titik,Garis Titik,70,dummy
+2026-W04,garis-titik,Garis Titik,50,dummy
+2026-W05,garis-titik,Garis Titik,10,dummy
+2026-W06,garis-titik,Garis Titik,78,dummy
+2026-W07,garis-titik,Garis Titik,150,dummy
+2026-W08,garis-titik,Garis Titik,112,dummy
+2026-W09,garis-titik,Garis Titik,100,dummy
+2026-W10,garis-titik,Garis Titik,60,dummy
+2026-W11,garis-titik,Garis Titik,50,dummy
+2026-W12,garis-titik,Garis Titik,272,dummy
+2026-W13,garis-titik,Garis Titik,210,dummy
+2026-W14,garis-titik,Garis Titik,57,dummy
+2026-W15,garis-titik,Garis Titik,40,dummy
+2026-W16,garis-titik,Garis Titik,179,dummy
+2026-W17,garis-titik,Garis Titik,55,dummy
+2026-W18,garis-titik,Garis Titik,75,dummy
+2026-W19,garis-titik,Garis Titik,180,dummy
+2026-W20,garis-titik,Garis Titik,120,dummy
+2026-W21,garis-titik,Garis Titik,39,dummy
+2026-W22,garis-titik,Garis Titik,20,dummy
+2023-W01,lainnya,Lainnya,561,dummy
+2023-W02,lainnya,Lainnya,677,dummy
+2023-W03,lainnya,Lainnya,384,dummy
+2023-W04,lainnya,Lainnya,606,dummy
+2023-W05,lainnya,Lainnya,595,dummy
+2023-W06,lainnya,Lainnya,388,dummy
+2023-W07,lainnya,Lainnya,310,dummy
+2023-W08,lainnya,Lainnya,496,dummy
+2023-W09,lainnya,Lainnya,432,dummy
+2023-W10,lainnya,Lainnya,831,dummy
+2023-W11,lainnya,Lainnya,843,dummy
+2023-W12,lainnya,Lainnya,707,dummy
+2023-W13,lainnya,Lainnya,276,dummy
+2023-W14,lainnya,Lainnya,302,dummy
+2023-W15,lainnya,Lainnya,433,dummy
+2023-W16,lainnya,Lainnya,511,dummy
+2023-W17,lainnya,Lainnya,255,dummy
+2023-W18,lainnya,Lainnya,364,dummy
+2023-W19,lainnya,Lainnya,399,dummy
+2023-W20,lainnya,Lainnya,1087,dummy
+2023-W21,lainnya,Lainnya,362,dummy
+2023-W22,lainnya,Lainnya,518,dummy
+2023-W23,lainnya,Lainnya,436,dummy
+2023-W24,lainnya,Lainnya,209,dummy
+2023-W25,lainnya,Lainnya,396,dummy
+2023-W26,lainnya,Lainnya,445,dummy
+2023-W27,lainnya,Lainnya,591,dummy
+2023-W28,lainnya,Lainnya,534,dummy
+2023-W29,lainnya,Lainnya,811,dummy
+2023-W30,lainnya,Lainnya,759,dummy
+2023-W31,lainnya,Lainnya,572,dummy
+2023-W32,lainnya,Lainnya,226,dummy
+2023-W33,lainnya,Lainnya,982,dummy
+2023-W34,lainnya,Lainnya,535,dummy
+2023-W35,lainnya,Lainnya,111,dummy
+2023-W36,lainnya,Lainnya,268,dummy
+2023-W37,lainnya,Lainnya,602,dummy
+2023-W38,lainnya,Lainnya,656,dummy
+2023-W39,lainnya,Lainnya,676,dummy
+2023-W40,lainnya,Lainnya,615,dummy
+2023-W41,lainnya,Lainnya,469,dummy
+2023-W42,lainnya,Lainnya,436,dummy
+2023-W43,lainnya,Lainnya,788,dummy
+2023-W44,lainnya,Lainnya,457,dummy
+2023-W45,lainnya,Lainnya,210,dummy
+2023-W46,lainnya,Lainnya,644,dummy
+2023-W47,lainnya,Lainnya,173,dummy
+2023-W48,lainnya,Lainnya,956,dummy
+2023-W49,lainnya,Lainnya,484,dummy
+2023-W50,lainnya,Lainnya,739,dummy
+2023-W51,lainnya,Lainnya,805,dummy
+2023-W52,lainnya,Lainnya,618,dummy
+2024-W01,lainnya,Lainnya,302,dummy
+2024-W02,lainnya,Lainnya,449,dummy
+2024-W03,lainnya,Lainnya,774,dummy
+2024-W04,lainnya,Lainnya,585,dummy
+2024-W05,lainnya,Lainnya,499,dummy
+2024-W06,lainnya,Lainnya,458,dummy
+2024-W07,lainnya,Lainnya,973,dummy
+2024-W08,lainnya,Lainnya,625,dummy
+2024-W09,lainnya,Lainnya,474,dummy
+2024-W10,lainnya,Lainnya,528,dummy
+2024-W11,lainnya,Lainnya,450,dummy
+2024-W12,lainnya,Lainnya,622,dummy
+2024-W13,lainnya,Lainnya,483,dummy
+2024-W14,lainnya,Lainnya,622,dummy
+2024-W15,lainnya,Lainnya,419,dummy
+2024-W16,lainnya,Lainnya,474,dummy
+2024-W17,lainnya,Lainnya,867,dummy
+2024-W18,lainnya,Lainnya,510,dummy
+2024-W19,lainnya,Lainnya,879,dummy
+2024-W20,lainnya,Lainnya,898,dummy
+2024-W21,lainnya,Lainnya,650,dummy
+2024-W22,lainnya,Lainnya,536,dummy
+2024-W23,lainnya,Lainnya,437,dummy
+2024-W24,lainnya,Lainnya,483,dummy
+2024-W25,lainnya,Lainnya,557,dummy
+2024-W26,lainnya,Lainnya,337,dummy
+2024-W27,lainnya,Lainnya,1105,dummy
+2024-W28,lainnya,Lainnya,987,dummy
+2024-W29,lainnya,Lainnya,1041,dummy
+2024-W30,lainnya,Lainnya,479,dummy
+2024-W31,lainnya,Lainnya,307,dummy
+2024-W32,lainnya,Lainnya,864,dummy
+2024-W33,lainnya,Lainnya,448,dummy
+2024-W34,lainnya,Lainnya,724,dummy
+2024-W35,lainnya,Lainnya,718,dummy
+2024-W36,lainnya,Lainnya,1033,dummy
+2024-W37,lainnya,Lainnya,838,dummy
+2024-W38,lainnya,Lainnya,573,dummy
+2024-W39,lainnya,Lainnya,727,dummy
+2024-W40,lainnya,Lainnya,1037,dummy
+2024-W41,lainnya,Lainnya,261,dummy
+2024-W42,lainnya,Lainnya,793,dummy
+2024-W43,lainnya,Lainnya,579,dummy
+2024-W44,lainnya,Lainnya,475,dummy
+2024-W45,lainnya,Lainnya,393,dummy
+2024-W46,lainnya,Lainnya,715,dummy
+2024-W47,lainnya,Lainnya,331,dummy
+2024-W48,lainnya,Lainnya,519,dummy
+2024-W49,lainnya,Lainnya,1058,dummy
+2024-W50,lainnya,Lainnya,944,dummy
+2024-W51,lainnya,Lainnya,1234,dummy
+2024-W52,lainnya,Lainnya,710,dummy
+2025-W01,lainnya,Lainnya,739,dummy
+2025-W02,lainnya,Lainnya,259,dummy
+2025-W03,lainnya,Lainnya,772,dummy
+2025-W04,lainnya,Lainnya,304,dummy
+2025-W05,lainnya,Lainnya,396,dummy
+2025-W06,lainnya,Lainnya,487,dummy
+2025-W07,lainnya,Lainnya,692,dummy
+2025-W08,lainnya,Lainnya,516,dummy
+2025-W09,lainnya,Lainnya,392,dummy
+2025-W10,lainnya,Lainnya,994,dummy
+2025-W11,lainnya,Lainnya,478,dummy
+2025-W12,lainnya,Lainnya,245,dummy
+2025-W13,lainnya,Lainnya,845,dummy
+2025-W14,lainnya,Lainnya,674,dummy
+2025-W15,lainnya,Lainnya,628,dummy
+2025-W16,lainnya,Lainnya,240,dummy
+2025-W17,lainnya,Lainnya,553,dummy
+2025-W18,lainnya,Lainnya,1123,dummy
+2025-W19,lainnya,Lainnya,669,dummy
+2025-W20,lainnya,Lainnya,920,dummy
+2025-W21,lainnya,Lainnya,258,dummy
+2025-W22,lainnya,Lainnya,725,dummy
+2025-W23,lainnya,Lainnya,559,dummy
+2025-W24,lainnya,Lainnya,311,dummy
+2025-W25,lainnya,Lainnya,732,dummy
+2025-W26,lainnya,Lainnya,518,dummy
+2025-W27,lainnya,Lainnya,825,dummy
+2025-W28,lainnya,Lainnya,742,dummy
+2025-W29,lainnya,Lainnya,845,dummy
+2025-W30,lainnya,Lainnya,836,dummy
+2025-W31,lainnya,Lainnya,987,dummy
+2025-W32,lainnya,Lainnya,417,dummy
+2025-W33,lainnya,Lainnya,1164,dummy
+2025-W34,lainnya,Lainnya,413,dummy
+2025-W35,lainnya,Lainnya,778,dummy
+2025-W36,lainnya,Lainnya,828,dummy
+2025-W37,lainnya,Lainnya,1193,dummy
+2025-W38,lainnya,Lainnya,1906,dummy
+2025-W39,lainnya,Lainnya,1087,dummy
+2025-W40,lainnya,Lainnya,557,dummy
+2025-W41,lainnya,Lainnya,839,dummy
+2025-W42,lainnya,Lainnya,415,dummy
+2025-W43,lainnya,Lainnya,563,dummy
+2025-W44,lainnya,Lainnya,434,dummy
+2025-W45,lainnya,Lainnya,494,dummy
+2025-W46,lainnya,Lainnya,1025,dummy
+2025-W47,lainnya,Lainnya,514,dummy
+2025-W48,lainnya,Lainnya,587,dummy
+2025-W49,lainnya,Lainnya,595,dummy
+2025-W50,lainnya,Lainnya,915,dummy
+2025-W51,lainnya,Lainnya,872,dummy
+2025-W52,lainnya,Lainnya,523,dummy
+2026-W01,lainnya,Lainnya,789,dummy
+2026-W02,lainnya,Lainnya,455,dummy
+2026-W03,lainnya,Lainnya,753,dummy
+2026-W04,lainnya,Lainnya,807,dummy
+2026-W05,lainnya,Lainnya,666,dummy
+2026-W06,lainnya,Lainnya,681,dummy
+2026-W07,lainnya,Lainnya,776,dummy
+2026-W08,lainnya,Lainnya,633,dummy
+2026-W09,lainnya,Lainnya,171,dummy
+2026-W10,lainnya,Lainnya,168,dummy
+2026-W11,lainnya,Lainnya,821,dummy
+2026-W12,lainnya,Lainnya,540,dummy
+2026-W13,lainnya,Lainnya,665,dummy
+2026-W14,lainnya,Lainnya,580,dummy
+2026-W15,lainnya,Lainnya,346,dummy
+2026-W16,lainnya,Lainnya,406,dummy
+2026-W17,lainnya,Lainnya,774,dummy
+2026-W18,lainnya,Lainnya,583,dummy
+2026-W19,lainnya,Lainnya,657,dummy
+2026-W20,lainnya,Lainnya,1022,dummy
+2026-W21,lainnya,Lainnya,278,dummy
+2026-W22,lainnya,Lainnya,497,dummy
+2023-W01,total,Total,803,dummy
+2023-W02,total,Total,1083,dummy
+2023-W03,total,Total,684,dummy
+2023-W04,total,Total,1150,dummy
+2023-W05,total,Total,1291,dummy
+2023-W06,total,Total,1037,dummy
+2023-W07,total,Total,868,dummy
+2023-W08,total,Total,706,dummy
+2023-W09,total,Total,688,dummy
+2023-W10,total,Total,1598,dummy
+2023-W11,total,Total,1255,dummy
+2023-W12,total,Total,1269,dummy
+2023-W13,total,Total,543,dummy
+2023-W14,total,Total,664,dummy
+2023-W15,total,Total,840,dummy
+2023-W16,total,Total,935,dummy
+2023-W17,total,Total,430,dummy
+2023-W18,total,Total,730,dummy
+2023-W19,total,Total,911,dummy
+2023-W20,total,Total,1613,dummy
+2023-W21,total,Total,883,dummy
+2023-W22,total,Total,1100,dummy
+2023-W23,total,Total,777,dummy
+2023-W24,total,Total,559,dummy
+2023-W25,total,Total,1054,dummy
+2023-W26,total,Total,1140,dummy
+2023-W27,total,Total,1502,dummy
+2023-W28,total,Total,1114,dummy
+2023-W29,total,Total,1479,dummy
+2023-W30,total,Total,1683,dummy
+2023-W31,total,Total,1536,dummy
+2023-W32,total,Total,853,dummy
+2023-W33,total,Total,1902,dummy
+2023-W34,total,Total,1257,dummy
+2023-W35,total,Total,723,dummy
+2023-W36,total,Total,532,dummy
+2023-W37,total,Total,1393,dummy
+2023-W38,total,Total,1502,dummy
+2023-W39,total,Total,1733,dummy
+2023-W40,total,Total,1948,dummy
+2023-W41,total,Total,942,dummy
+2023-W42,total,Total,1362,dummy
+2023-W43,total,Total,1301,dummy
+2023-W44,total,Total,997,dummy
+2023-W45,total,Total,765,dummy
+2023-W46,total,Total,1441,dummy
+2023-W47,total,Total,569,dummy
+2023-W48,total,Total,1791,dummy
+2023-W49,total,Total,1659,dummy
+2023-W50,total,Total,1641,dummy
+2023-W51,total,Total,1690,dummy
+2023-W52,total,Total,1277,dummy
+2024-W01,total,Total,698,dummy
+2024-W02,total,Total,1125,dummy
+2024-W03,total,Total,1157,dummy
+2024-W04,total,Total,725,dummy
+2024-W05,total,Total,701,dummy
+2024-W06,total,Total,734,dummy
+2024-W07,total,Total,1405,dummy
+2024-W08,total,Total,1081,dummy
+2024-W09,total,Total,1192,dummy
+2024-W10,total,Total,975,dummy
+2024-W11,total,Total,753,dummy
+2024-W12,total,Total,1283,dummy
+2024-W13,total,Total,1104,dummy
+2024-W14,total,Total,1064,dummy
+2024-W15,total,Total,815,dummy
+2024-W16,total,Total,835,dummy
+2024-W17,total,Total,1337,dummy
+2024-W18,total,Total,1162,dummy
+2024-W19,total,Total,1092,dummy
+2024-W20,total,Total,1527,dummy
+2024-W21,total,Total,1168,dummy
+2024-W22,total,Total,1123,dummy
+2024-W23,total,Total,978,dummy
+2024-W24,total,Total,726,dummy
+2024-W25,total,Total,1292,dummy
+2024-W26,total,Total,1042,dummy
+2024-W27,total,Total,2216,dummy
+2024-W28,total,Total,1522,dummy
+2024-W29,total,Total,2057,dummy
+2024-W30,total,Total,1472,dummy
+2024-W31,total,Total,973,dummy
+2024-W32,total,Total,1565,dummy
+2024-W33,total,Total,1098,dummy
+2024-W34,total,Total,1143,dummy
+2024-W35,total,Total,1194,dummy
+2024-W36,total,Total,1500,dummy
+2024-W37,total,Total,1881,dummy
+2024-W38,total,Total,1162,dummy
+2024-W39,total,Total,1722,dummy
+2024-W40,total,Total,2397,dummy
+2024-W41,total,Total,954,dummy
+2024-W42,total,Total,1168,dummy
+2024-W43,total,Total,1084,dummy
+2024-W44,total,Total,1231,dummy
+2024-W45,total,Total,897,dummy
+2024-W46,total,Total,1362,dummy
+2024-W47,total,Total,939,dummy
+2024-W48,total,Total,1546,dummy
+2024-W49,total,Total,1883,dummy
+2024-W50,total,Total,1469,dummy
+2024-W51,total,Total,2041,dummy
+2024-W52,total,Total,1271,dummy
+2025-W01,total,Total,1541,dummy
+2025-W02,total,Total,751,dummy
+2025-W03,total,Total,1821,dummy
+2025-W04,total,Total,844,dummy
+2025-W05,total,Total,971,dummy
+2025-W06,total,Total,1026,dummy
+2025-W07,total,Total,1395,dummy
+2025-W08,total,Total,856,dummy
+2025-W09,total,Total,839,dummy
+2025-W10,total,Total,1635,dummy
+2025-W11,total,Total,1141,dummy
+2025-W12,total,Total,558,dummy
+2025-W13,total,Total,1468,dummy
+2025-W14,total,Total,1394,dummy
+2025-W15,total,Total,1532,dummy
+2025-W16,total,Total,683,dummy
+2025-W17,total,Total,1160,dummy
+2025-W18,total,Total,1673,dummy
+2025-W19,total,Total,1607,dummy
+2025-W20,total,Total,1725,dummy
+2025-W21,total,Total,630,dummy
+2025-W22,total,Total,1447,dummy
+2025-W23,total,Total,1071,dummy
+2025-W24,total,Total,991,dummy
+2025-W25,total,Total,1252,dummy
+2025-W26,total,Total,1146,dummy
+2025-W27,total,Total,1832,dummy
+2025-W28,total,Total,1481,dummy
+2025-W29,total,Total,1731,dummy
+2025-W30,total,Total,1842,dummy
+2025-W31,total,Total,1845,dummy
+2025-W32,total,Total,1026,dummy
+2025-W33,total,Total,2256,dummy
+2025-W34,total,Total,958,dummy
+2025-W35,total,Total,1635,dummy
+2025-W36,total,Total,1562,dummy
+2025-W37,total,Total,2742,dummy
+2025-W38,total,Total,3327,dummy
+2025-W39,total,Total,2536,dummy
+2025-W40,total,Total,973,dummy
+2025-W41,total,Total,1672,dummy
+2025-W42,total,Total,966,dummy
+2025-W43,total,Total,1299,dummy
+2025-W44,total,Total,1031,dummy
+2025-W45,total,Total,1302,dummy
+2025-W46,total,Total,1837,dummy
+2025-W47,total,Total,1056,dummy
+2025-W48,total,Total,1016,dummy
+2025-W49,total,Total,1891,dummy
+2025-W50,total,Total,2205,dummy
+2025-W51,total,Total,1782,dummy
+2025-W52,total,Total,964,dummy
+2026-W01,total,Total,1579,dummy
+2026-W02,total,Total,1008,dummy
+2026-W03,total,Total,1559,dummy
+2026-W04,total,Total,1721,dummy
+2026-W05,total,Total,1056,dummy
+2026-W06,total,Total,1443,dummy
+2026-W07,total,Total,1351,dummy
+2026-W08,total,Total,1677,dummy
+2026-W09,total,Total,610,dummy
+2026-W10,total,Total,824,dummy
+2026-W11,total,Total,1477,dummy
+2026-W12,total,Total,1074,dummy
+2026-W13,total,Total,1421,dummy
+2026-W14,total,Total,1076,dummy
+2026-W15,total,Total,832,dummy
+2026-W16,total,Total,1191,dummy
+2026-W17,total,Total,1416,dummy
+2026-W18,total,Total,1235,dummy
+2026-W19,total,Total,1352,dummy
+2026-W20,total,Total,1563,dummy
+2026-W21,total,Total,824,dummy
+2026-W22,total,Total,1323,dummy

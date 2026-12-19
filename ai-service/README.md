@@ -2,9 +2,10 @@
 
 FastAPI service that forecasts order quantity per batik motif, per month (1–3 months ahead) or per week (1–4 weeks ahead), and turns dashboard numbers into a one-paragraph insight summary with up to 3 recommendations. Called only by the Express back-end.
 
-> **Status: skeleton.** Endpoints follow the contract and pass the contract tests, but:
-> - `/forecast` uses `StubForecaster` (repeats the last period, ±20%). Not a real model. → `app/forecasting.py`, TODO(Iqbal, #14)
-> - `/summary` is done (#15): Gemini rewrites the template summary and the rule-based recommendations, with a number check and template fallback. The seasonal calendar in `app/seasonal_events.csv` is a provisional copy (fixed-date seasons only) until #17 delivers the DS file with Ramadan/Idul Fitri.
+> **Status:** both endpoints implemented and deployed.
+> - `/forecast` (#14): ridge regression with time features, refitted on every call; compared with 3 baselines in [`training/compare_models.ipynb`](training/compare_models.ipynb). Metrics so far are on **dummy** data (real data: one week). See [Model](#model).
+> - `/summary` (#15): Gemini rewrites the template summary and the rule-based recommendations, with a number check and template fallback.
+> - The seasonal calendar in `app/seasonal_events.csv` is a provisional copy (fixed-date seasons only) until #17 delivers the DS file with Ramadan/Idul Fitri.
 
 ## Problem
 
@@ -61,14 +62,18 @@ app/
   errors.py        error envelope {success:false, error:{code,message,details}}
   security.py      X-API-Key check (constant-time, fails closed)
   schemas.py       Pydantic models = ai-service.openapi.yaml
-  forecasting.py   Forecaster interface + StubForecaster  ← replace with the chosen model (fit + predict)
+  forecasting.py   models (naive, moving average, seasonal naive, ridge + time features), fit + predict per request
   summary.py       direction rule, template summary, recommendation rules, Gemini prompt + number check
   gemini.py        Gemini REST call (httpx); maps timeout/429/errors to fallback_reason
   seasonal.py      reads seasonal_events.csv (copy of the DS calendar) for recommendation rule 1
   routers/         health.py, forecast.py, summary.py
 tests/
-  test_contract.py
-training/          comparison notebooks + requirements-train.txt (not deployed; added in #14)
+  test_contract.py, test_summary_gemini.py, test_forecasting.py
+training/          not deployed (.vercelignore)
+  make_dummy.py    DUMMY series for pipeline tests (pattern from the real notes)
+  evaluate.py      rolling-origin comparison, MAE/RMSE/coverage
+  export_snapshot.py  example fit for the Drive upload (#30)
+  compare_models.ipynb, forecast_example.png, requirements-train.txt
 ```
 
 ## Deploy (Vercel, Python runtime)
@@ -134,15 +139,58 @@ Data: `../data-science/data/processed/monthly_series.csv` and `weekly_series.csv
 
 ### Results
 
-To be filled by Iqbal. Evaluate on **real** data with rolling-origin (api-notes §7); results on dummy data go in a separate row marked "pipeline test".
+**Pipeline test on DUMMY data, not real sales.** Real data is one week of notes (8–12 June 2026), below the 6-month / 12-week minimum, so no metric on real data exists yet. Full tables, chart and reasoning: [`training/compare_models.ipynb`](training/compare_models.ipynb). Reproduce from `ai-service/`: `python training/make_dummy.py && python training/evaluate.py`.
 
-| Model | Granularity | MAE | RMSE | Notes |
-|---|---|---|---|---|
-| Naive baseline (last value / moving average) | month, week | | | |
-| (simple model with time features) | month, week | | | |
+Rolling-origin, one step ahead, MAE/RMSE in pieces (lembar), coverage = share of actuals inside `lower`–`upper`. Test windows: last 12 months / 26 weeks (the api-notes §7 split of 3 / 4 periods is in the notebook too; with 21–28 test points its ranking is noisy).
 
-- Chosen model and why:
-- Features used and why (api-notes §7 → Fitur waktu):
-- Interval method (`interval_method`):
-- Model snapshot for submission (Google Drive link, shared with `capstone@student.devacademy.id`):
-- Data sources (real vs dummy) and limitations:
+| Model | Granularity | MAE | RMSE | Coverage | Notes |
+|---|---|---|---|---|---|
+| Naive (last value) | month | 553.5 | 1024.6 | 70% | baseline |
+| Moving average 3 | month | 438.4 | 805.6 | 69% | baseline |
+| Seasonal naive 12 | month | 337.4 | 596.8 | 73% | baseline, needs ≥ 1 year |
+| Ridge, time features, no lags (α 3) | month | 327.0 | 640.9 | 77% | |
+| **Ridge, time features + lags (α 10)** | month | 333.0 | 637.8 | 81% | **production** |
+| Naive (last value) | week | 170.4 | 251.0 | 81% | baseline |
+| Moving average 4 | week | 137.3 | 201.3 | 82% | baseline |
+| Seasonal naive 52 | week | 151.7 | 225.6 | 82% | baseline, needs ≥ 1 year |
+| Ridge, time features, no lags (α 3) | week | 114.5 | 173.3 | 81% | |
+| **Ridge, time features + lags (α 10)** | week | 111.6 | 167.6 | 82% | **production** |
+
+With a short history (fit on the last 12 months / 26 weeks only, closer to a shop that just started using the app) the production model has MAE 427.1 (month) and 132.4 (week), the best of the models that can run on that history.
+
+- **Chosen model and why:** ridge regression with time features and lags, α = 10 (`RidgeTimeModel`, `app/forecasting.py`), for both granularities. It is the best or within ~2% of the best in every test window with enough test points, and it degrades least when the history is short. It cuts MAE vs. the naive baseline by about 40% (month) and 35% (week). numpy only, fitted on every call in milliseconds.
+- **Features used and why** (api-notes §7): target `log1p(quantity)` (keeps forecasts ≥ 0 and tames large orders).
+  - `trend` = t / n: slow growth or decline of the shop.
+  - `sin`, `cos` of the position in the year (month or ISO week): yearly pattern without 11 dummy columns, which a short history cannot fit.
+  - One 0/1 flag per event in `app/seasonal_events.csv` overlapping the period (school year, Hari Batik, year end): the seasons the owner and the mentor named.
+  - `lag_1` and the moving average of the last 3 months / 4 weeks: the current level.
+  - Columns are standardised, constant columns dropped (a flag that never fires in a short history), α = 10 shrinks the weights so 6–12 points do not overfit.
+  - Forecasts are recursive for horizons > 1 and capped at twice the largest value seen.
+- **Interval method** (`residual_q10_q90_dof_sqrt_h`): 10th–90th percentile of the fitted residuals, inflated by √(rows / degrees of freedom) because in-sample errors are optimistic, widened by √h for step h, back-transformed with `expm1`. Coverage on the tests above: 75–95%.
+- **Fallback:** if the fit fails for one series, that series uses the naive baseline and the others keep the ridge model (logged).
+- **Model download** (#30): [Google Drive: a26-cs176-forecast-model-v1.0.0.zip](https://drive.google.com/file/d/1VglUQeoryBht-QzsouHd5zzlIsjYSSNC/view?usp=sharing) (shared with `capstone@student.devacademy.id`). The service refits the model per request, so there is no single weights file; the zip holds an example fit on the dummy series (`ridge_time_features_example_fit.json`: features, scaling, coefficients, residual band, next forecasts per series), the model code, the calendar and the notebook. Rebuild with `python training/export_snapshot.py`. To load: import `RidgeTimeModel` from `app/forecasting.py` and call `fit_predict(periods, values, horizon)`.
+- **Data sources and limitations:**
+  - Dummy series: `training/data/dummy_*_series.csv`, made by `training/make_dummy.py`. Motif mix and quantity-per-line come from the 40 real order lines (aggregates only); history length, trend and seasonal lifts are invented. Labelled `data_source = dummy`.
+  - All metrics above are pipeline tests on dummy data. Accuracy on the shop's data can only be measured once it has ≥ 6 months / 12 weeks of real orders: `python training/evaluate.py <real monthly_series.csv>`.
+  - Orders placed *before* an event (e.g. September for Hari Batik on 2 October) are not captured: the flags only mark the event period itself. A "next period has an event" feature is the next thing to try once real data exists.
+  - Ramadan / Idul Fitri is not in the calendar yet (#17), so the model cannot learn it.
+
+### Preprocessing
+
+Done before the model sees the numbers, in this order:
+
+1. **Back-end** (api-notes §5): only `data_source = real` orders; motif names normalised; quantities summed per series (top 5 motifs, `lainnya`, `total`) and per month or ISO week; periods without orders filled with 0, so the history has no gaps.
+2. **Validation** (`app/schemas.py`): periods consecutive, one granularity, ISO week exists; otherwise 400 with the field that failed.
+3. **Model** (`app/forecasting.py`): leading zero periods dropped (history starts at the first order), `log1p` transform, time features built from the period, columns standardised, constant columns dropped.
+
+## Sources
+
+| Item | Used for | Source / licence |
+|---|---|---|
+| Order notes of Galeri Batik Tasik Deden (8–12 June 2026) | Motif mix and quantity distribution for the dummy data; real forecasts once enough history exists | Primary data from the UMKM, used with permission; not published (private, git-ignored) |
+| Dummy series (`training/data/`) | Pipeline tests and model comparison | Generated by the team (`training/make_dummy.py`) |
+| Seasonal calendar (`app/seasonal_events.csv`) | Season flags, recommendation rule 1 | Team, from the national calendar and the mentoring session; Ramadan/Idul Fitri from the SKB libur nasional will come with #17 |
+| Google Gemini API (`gemini-3.1-flash-lite`) | Summary wording (`/summary`) | Google AI Studio, free tier |
+| FastAPI, Pydantic, httpx, numpy, uvicorn | Service and model code | Open source (MIT / BSD) |
+| matplotlib, Jupyter (training only) | Notebook and chart | Open source (PSF-based / BSD) |
+
