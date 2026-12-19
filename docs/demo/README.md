@@ -12,9 +12,20 @@ Dipakai untuk uji coba bersama PIC Galeri Batik Tasik Deden dan untuk pengujian 
 
 - Semua baris dummy berlabel `DATA CONTOH (DUMMY)` dan nomor nota `DUMMY-xxxx`. Pola motif, warna, dan jumlah diambil dari nota asli; tanggal, kota, dan volume dikarang. Dibuat ulang dengan `python docs/demo/make_demo_files.py`.
 - **Dummy hanya masuk database dev** (Neon branch `dev`), tidak pernah ke `main` (api-notes §7 aturan 5). Back-end dev memakai `FORECAST_DATA_SOURCE=all` supaya grafik prediksi muncul dari data contoh.
+- **Impor file contoh selalu dengan sumber data `dummy`** (`dataSource=dummy` di `POST /orders/import`). Default-nya `real`; kalau lupa, baris contoh tercatat sebagai data asli. Hapus dengan `DELETE FROM orders WHERE note_ref LIKE 'DUMMY-%'` lalu impor ulang.
 - Di produksi, prediksi menampilkan "Data belum cukup" karena data asli baru 1 minggu. Itu perilaku yang benar dan dijelaskan ke PIC.
 
 Hasil yang diharapkan untuk file kesalahan: `imported` = 2, `skipped` = 5, error di baris 3 (tanggal), 4 (jumlah 0), 5 (motif kosong), 7 (jumlah negatif), 8 (asal pelanggan kosong). Baris 6 valid: `02/06/2026` dan `100 pt` → 100.
+
+## Lingkungan demo
+
+| Bagian | Alamat | Catatan |
+|---|---|---|
+| Back-end | https://a26-cs176-api.vercel.app (Swagger: `/api-docs`) | Neon branch `dev`, database `deden_batik_demo`, sudah berisi 1.099 baris contoh (`dummy`) |
+| Layanan AI | https://a26-cs176-ai.vercel.app/health | Naik ke model ridge + Gemini setelah #34, #36, #35 di-merge |
+| Front-end | belum ada | Menunggu repo FE (#13) |
+
+Akun `admin` demo dipegang Fadhil (password manager), tidak ditulis di repo atau grup.
 
 ## Persiapan (H-1)
 
