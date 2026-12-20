@@ -2,6 +2,8 @@
 
 FastAPI service that forecasts order quantity per batik motif, per month (1–3 months ahead) or per week (1–4 weeks ahead), and turns dashboard numbers into a one-paragraph insight summary with up to 3 recommendations. Called only by the Express back-end.
 
+> **Which model the app uses (20 Dec 2026):** the deployed Deden Batik app takes its **forecast** from the LSTM service [`iqbal-mn694/ml-service-batik`](https://github.com/iqbal-mn694/ml-service-batik) (model comparison, preprocessing and sources are in its README) and its **insight summary** from `/summary` in this service (`https://a26-cs176-ai.vercel.app`). The ridge `/forecast` below was the team's earlier candidate; it stays deployed and tested, but the app back-end does not call it.
+
 > **Status:** both endpoints implemented and deployed.
 > - `/forecast` (#14): ridge regression with time features, refitted on every call; compared with 3 baselines in [`training/compare_models.ipynb`](training/compare_models.ipynb). Metrics so far are on **dummy** data (real data: one week). See [Model](#model).
 > - `/summary` (#15): Gemini rewrites the template summary and the rule-based recommendations, with a number check and template fallback.
